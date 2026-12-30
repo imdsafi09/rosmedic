@@ -1,0 +1,61 @@
+.TH ROSMEDIC 1 "December 2026" "rosmedic 0.1.0" "User Commands"
+.SH NAME
+rosmedic \- find out why a ROS 2 build or launch failed, and fix it
+.SH SYNOPSIS
+.B rosmedic run
+[\fIoptions\fR] \-\- \fIcommand\fR
+.br
+.B rosmedic fix
+[\fIoptions\fR] \-\- \fIcommand\fR
+.br
+.B rosmedic diagnose
+[\fIoptions\fR] [\fIlog\fR|\fIrecording\fR ...]
+.br
+.B rosmedic view
+[\fIrecording\fR]
+.br
+.B rosmedic undo\fR | \fBhistory\fR | \fBdoctor\fR | \fBrules
+.SH DESCRIPTION
+.B rosmedic
+reads the output of colcon, ros2 launch, nodes, the kernel log and recordings, and separates the first cause from its consequences.
+.B rosmedic fix
+changes the source, runs the same command again, and takes the change back if the error is still there or an earlier one appears.
+Changes are only made to source files of the workspace. The originals are kept in
+.I .rosmedic/history
+in the workspace.
+.PP
+Nothing is sent over a network unless
+.B \-\-ai
+is given.
+Run
+.B rosmedic \fIcommand\fB \-\-help
+for all options.
+.SH EXIT STATUS
+.TP
+.B 0
+Nothing is wrong, or everything was fixed.
+.TP
+.B 1
+Errors were found, or some are left.
+.TP
+.B 2
+rosmedic could not do its work.
+.SH ENVIRONMENT
+.TP
+.B ROSMEDIC_AI
+Default for \fB\-\-ai\fR.
+.TP
+.B OLLAMA_HOST
+Address of the Ollama server.
+.TP
+.B NO_COLOR
+Switch colours off.
+.SH EXAMPLES
+.nf
+rosmedic fix \-\- colcon build
+rosmedic fix \-\-for 20 \-\- ros2 launch my_robot bringup.launch.py
+rosmedic diagnose ~/.ros/log my_recording/ \-\-html report.html
+.fi
+.SH SEE ALSO
+.BR colcon (1),
+.BR gdb (1)

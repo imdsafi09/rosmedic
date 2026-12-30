@@ -1,0 +1,33 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[claude,bag,dev]"
+      - run: pytest -q
+  repair:
+    # breaks a real workspace, lets rosmedic repair it, and checks the result without rosmedic
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jazzy, lyrical]
+    container: ros:${{ matrix.distro }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/ros/lab.py repair - --jobs 2 --lab /tmp/lab --only dep_order_package_xml,header_dep_not_linked,param_int_for_double,exe_typo,qos_mismatch,launch_syntax
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash packaging/build_deb.sh && sudo apt-get install -y ./dist/rosmedic_*.deb && rosmedic --version && rosmedic rules
