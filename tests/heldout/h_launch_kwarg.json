@@ -1,0 +1,8 @@
+{
+ "id": "h_launch_kwarg",
+ "cause": "launch-error",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/ws",
+ "distro": "lyrical"
+}

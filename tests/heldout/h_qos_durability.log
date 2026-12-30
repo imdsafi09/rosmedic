@@ -1,0 +1,39 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/ws/roslog/2026-12-30-23-30-33-313402-Imad-6520
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [6535]
+[INFO] [monitor-2]: process started with pid [6536]
+[INFO] [robot_state_publisher-3]: process started with pid [6537]
+[base_driver-1] [INFO] [1798641033.461500248] [base_driver]: base driver ready
+[robot_state_publisher-3] [INFO] [1798641033.466468994] [robot_state_publisher]: Robot initialized
+[monitor-2] [INFO] [1798641033.771405268] [monitor]: receiving status
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[robot_state_publisher-3] [INFO] [1798641040.667839982] [rclcpp]: signal_handler(signum=2)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [monitor-2]: sending signal 'SIGINT' to process[monitor-2]
+[INFO] [base_driver-1]: sending signal 'SIGINT' to process[base_driver-1]
+[base_driver-1] [INFO] [1798641040.667898603] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-3] [INFO] [1798641040.672048131] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798641040.673835973] [rclcpp]: signal_handler(signum=2)
+[monitor-2] Traceback (most recent call last):
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor", line 33, in <module>
+[monitor-2]     sys.exit(load_entry_point('robo-py==0.1.0', 'console_scripts', 'monitor')())
+[monitor-2]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 32, in main
+[monitor-2]     node.destroy_node()
+[monitor-2]     ~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/node.py", line 2708, in destroy_node
+[monitor-2]     self.destroy_service(self._services[0])
+[monitor-2]     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/node.py", line 2642, in destroy_service
+[monitor-2]     service.destroy()
+[monitor-2]     ~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/service.py", line 129, in destroy
+[monitor-2]     self._destroy()
+[monitor-2]     ~~~~~~~~~~~~~^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/service.py", line 132, in _destroy
+[monitor-2]     self.handle.destroy_when_not_in_use()
+[monitor-2]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[monitor-2] KeyboardInterrupt
+[INFO] [base_driver-1]: process has finished cleanly [pid 6535]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 6537]
+[ERROR] [monitor-2]: process has died [pid 6536, exit code -2, cmd '/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor --ros-args -r __node:=monitor --params-file /root/rosmedic_lab/ws/install/robo_bringup/share/robo_bringup/config/base.yaml'].

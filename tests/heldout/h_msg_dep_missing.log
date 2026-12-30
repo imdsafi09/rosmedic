@@ -1,0 +1,66 @@
+Starting >>> robo_msgs
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 2.8.9 (/opt/ros/lyrical/share/ament_cmake/cmake)
+-- Found rosidl_default_generators: 1.8.1 (/opt/ros/lyrical/share/rosidl_default_generators/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rosidl_adapter: 5.2.2 (/opt/ros/lyrical/share/rosidl_adapter/cmake)
+-- Found std_msgs: 5.9.4 (/opt/ros/lyrical/share/std_msgs/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.14.4") found components: Interpreter
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found Python3: /usr/bin/python3 (found version "3.14.4") found components: Interpreter Development NumPy Development.Module Development.Embed
+-- Found Python3: /usr/bin/python3 (found version "3.14.4") found components: Interpreter
+-- Configuring done (6.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /root/rosmedic_lab/h_msg_dep_missing/build/robo_msgs
+[  2%] Generating type hashes for ROS interfaces
+[  5%] Generating Rust code for ROS interfaces
+[  5%] Built target robo_msgs__rs
+Traceback (most recent call last):
+  File "/opt/ros/lyrical/lib/rosidl_generator_type_description/rosidl_generator_type_description", line 50, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/opt/ros/lyrical/lib/rosidl_generator_type_description/rosidl_generator_type_description", line 46, in main
+    generate_type_hash(args.generator_arguments_file)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/lyrical/lib/python3.14/site-packages/rosidl_generator_type_description/__init__.py", line 160, in generate_type_hash
+    pkg_dir = include_map[pkg]
+              ~~~~~~~~~~~^^^^^
+KeyError: 'geometry_msgs'
+gmake[2]: *** [CMakeFiles/robo_msgs__rosidl_generator_type_description.dir/build.make:75: rosidl_generator_type_description/robo_msgs/msg/Status.json] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:286: CMakeFiles/robo_msgs__rosidl_generator_type_description.dir/all] Error 2
+gmake: *** [Makefile:146: all] Error 2
+--- stderr: robo_msgs
+Traceback (most recent call last):
+  File "/opt/ros/lyrical/lib/rosidl_generator_type_description/rosidl_generator_type_description", line 50, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/opt/ros/lyrical/lib/rosidl_generator_type_description/rosidl_generator_type_description", line 46, in main
+    generate_type_hash(args.generator_arguments_file)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/lyrical/lib/python3.14/site-packages/rosidl_generator_type_description/__init__.py", line 160, in generate_type_hash
+    pkg_dir = include_map[pkg]
+              ~~~~~~~~~~~^^^^^
+KeyError: 'geometry_msgs'
+gmake[2]: *** [CMakeFiles/robo_msgs__rosidl_generator_type_description.dir/build.make:75: rosidl_generator_type_description/robo_msgs/msg/Status.json] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:286: CMakeFiles/robo_msgs__rosidl_generator_type_description.dir/all] Error 2
+gmake: *** [Makefile:146: all] Error 2
+---
+Failed   <<< robo_msgs [14.6s, exited with code 2]
+
+Summary: 0 packages finished [14.7s]
+  1 package failed: robo_msgs
+  1 package had stderr output: robo_msgs
+  3 packages not processed

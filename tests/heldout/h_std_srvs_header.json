@@ -1,0 +1,8 @@
+{
+ "id": "h_std_srvs_header",
+ "cause": "header-not-found",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_std_srvs_header",
+ "distro": "lyrical"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "h_entry_point_wrong_module",
+ "cause": "python-module-missing",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": null,
+ "workspace": "/root/rosmedic_lab/ws",
+ "distro": "lyrical"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "h_main_missing",
+ "cause": "undefined-reference",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_main_missing",
+ "distro": "lyrical"
+}

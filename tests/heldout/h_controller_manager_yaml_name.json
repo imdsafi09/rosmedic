@@ -1,0 +1,8 @@
+{
+ "id": "h_controller_manager_yaml_name",
+ "cause": "controller-type-missing",
+ "command": "timeout -s INT 16 ros2 launch robo_bringup control.launch.py",
+ "exit": null,
+ "workspace": "/root/rosmedic_lab/ws",
+ "distro": "lyrical"
+}

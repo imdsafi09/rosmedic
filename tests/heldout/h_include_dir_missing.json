@@ -1,0 +1,8 @@
+{
+ "id": "h_include_dir_missing",
+ "cause": "header-not-found",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_include_dir_missing",
+ "distro": "lyrical"
+}

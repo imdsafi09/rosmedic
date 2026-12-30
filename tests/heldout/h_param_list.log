@@ -1,0 +1,42 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/ws/roslog/2026-12-30-23-27-35-886684-Imad-1480
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [1512]
+[INFO] [monitor-2]: process started with pid [1514]
+[INFO] [robot_state_publisher-3]: process started with pid [1516]
+[base_driver-1] [INFO] [1798640856.210717944] [base_driver]: base driver ready
+[robot_state_publisher-3] [INFO] [1798640856.241044067] [robot_state_publisher]: Robot initialized
+[monitor-2] Traceback (most recent call last):
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor", line 33, in <module>
+[monitor-2]     sys.exit(load_entry_point('robo-py==0.1.0', 'console_scripts', 'monitor')())
+[monitor-2]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 26, in main
+[monitor-2]     node = Monitor()
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 11, in __init__
+[monitor-2]     self.limit = self.declare_parameter('low_battery', 0.2).value
+[monitor-2]                  ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/node.py", line 367, in declare_parameter
+[monitor-2]     return self.declare_parameters('', [args], ignore_override)[0]
+[monitor-2]            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/node.py", line 510, in declare_parameters
+[monitor-2]     self._declare_parameter_common(
+[monitor-2]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+[monitor-2]         parameter_list,
+[monitor-2]         ^^^^^^^^^^^^^^^
+[monitor-2]         descriptors
+[monitor-2]         ^^^^^^^^^^^
+[monitor-2]     )
+[monitor-2]     ^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/node.py", line 567, in _declare_parameter_common
+[monitor-2]     raise InvalidParameterTypeException(
+[monitor-2]         param, Parameter.Type(descriptors[param._name].type).name)
+[monitor-2] rclpy.exceptions.InvalidParameterTypeException: Trying to set parameter 'low_battery' to '[0.3]' of type 'DOUBLE_ARRAY', expecting type 'DOUBLE': low_battery
+[ERROR] [monitor-2]: process has died [pid 1514, exit code 1, cmd '/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor --ros-args -r __node:=monitor --params-file /root/rosmedic_lab/ws/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[robot_state_publisher-3] [INFO] [1798640862.826773019] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798640862.826939450] [rclcpp]: signal_handler(signum=2)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [base_driver-1]: sending signal 'SIGINT' to process[base_driver-1]
+[robot_state_publisher-3] [INFO] [1798640862.842009007] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798640862.843256586] [rclcpp]: signal_handler(signum=2)
+[INFO] [base_driver-1]: process has finished cleanly [pid 1512]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 1516]

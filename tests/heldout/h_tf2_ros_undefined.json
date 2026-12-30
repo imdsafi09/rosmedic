@@ -1,0 +1,8 @@
+{
+ "id": "h_tf2_ros_undefined",
+ "cause": "header-not-found",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_tf2_ros_undefined",
+ "distro": "lyrical"
+}

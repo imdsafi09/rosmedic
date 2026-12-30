@@ -1,0 +1,36 @@
+First run of the 33 unseen faults with the frozen rules (commit 'Rules frozen before the held-out faults are run'), ROS 2 Lyrical, 2026-12-30.
+'repaired' is judged by running the workspace again without rosmedic. 'left-alone': no repair expected, none made.
+
+repaired     h_std_srvs_header              files changed 2  expected header-not-found said ['header-not-found']  Link base_driver to std_srvs -> fixed
+repaired     h_tf2_ros_undefined            files changed 2  expected header-not-found said ['header-not-found']  Link base_driver to tf2_ros -> fixed
+repaired     h_include_dir_missing          files changed 1  expected header-not-found said ['header-not-found']  Add include/ to the include folders of base_driver -> fixed
+left-alone   h_cpp_wrong_type               files changed 0  expected compile-error said ['compile-error']
+left-alone   h_cpp_missing_brace            files changed 0  expected compile-error said ['compile-error']
+not-repaired h_cpp_undeclared               files changed 0  expected compile-error said ['compile-error']
+repaired     h_find_package_typo            files changed 1  expected cmake-package-missing said ['cmake-package-missing']  Change geometry_msg to geometry_msgs -> fixed
+left-alone   h_msg_unknown_type             files changed 0  expected interface-type said ['python-exception']
+left-alone   h_msg_dep_missing              files changed 0  expected interface-type said ['python-exception']
+left-alone   h_setup_py_syntax              files changed 0  expected python-exception said ['python-exception']
+left-alone   h_cmake_paren                  files changed 0  expected cmake-syntax said ['unexplained']
+left-alone   h_main_missing                 files changed 0  expected undefined-reference said ['undefined-reference']
+repaired     h_param_bool                   files changed 1  expected parameter-type said ['parameter-type']  Write "true" instead of true -> fixed
+left-alone   h_param_list                   files changed 0  expected parameter-type said ['parameter-type']
+left-alone   h_yaml_indent                  files changed 0  expected yaml-syntax said ['yaml-syntax']
+left-alone   h_py_name_error                files changed 0  expected python-exception said ['python-exception']
+left-alone   h_py_import_name               files changed 0  expected python-exception said ['python-exception']
+left-alone   h_py_syntax                    files changed 0  expected python-exception said ['python-exception']
+left-alone   h_py_type_error                files changed 0  expected python-exception said ['python-exception']
+left-alone   h_entry_point_wrong_module     files changed 0  expected python-module-missing said ['python-module-missing']
+repaired     h_launch_config_typo           files changed 1  expected file-missing said ['file-missing']  Change the file name bases.yaml to base.yaml -> fixed
+repaired     h_launch_urdf_typo             files changed 1  expected xacro-error said ['file-missing', 'python-exception']  Change the file name robot.urdf.xacro to robo.urdf.xacro -> fixed
+left-alone   h_launch_kwarg                 files changed 0  expected launch-error said ['launch-error']
+left-alone   h_launch_comma                 files changed 0  expected launch-error said ['launch-error']
+left-alone   h_xacro_unknown_macro          files changed 0  expected xacro-error said ['xacro-error']
+left-alone   h_urdf_duplicate_link          files changed 0  expected urdf-invalid said ['urdf-invalid']
+left-alone   h_urdf_two_roots               files changed 0  expected urdf-invalid said ['urdf-invalid']
+repaired     h_qos_durability               files changed 0  expected qos-incompatible said []
+left-alone   h_cpp_exception                files changed 0  expected crash said ['crash']
+repaired     h_cpp_param_not_in_yaml        files changed 1  expected parameter-file-invalid said ['parameter-file-invalid']  Put the parameters under ros__parameters -> fixed
+left-alone   h_controller_wrong_package     files changed 0  expected plugin-missing said ['plugin-missing']
+left-alone   h_controller_manager_yaml_name files changed 0  expected controller-type-missing said ['controller-type-missing']
+repaired     h_hardware_no_interface        files changed 0  expected unknown said []

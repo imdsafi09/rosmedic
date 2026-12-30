@@ -1,0 +1,8 @@
+{
+ "id": "h_msg_dep_missing",
+ "cause": "interface-type",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_msg_dep_missing",
+ "distro": "lyrical"
+}

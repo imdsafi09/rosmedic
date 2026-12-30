@@ -12,6 +12,10 @@ import argparse
 import json
 import os
 import shutil
+import contextlib
+import threading
+import time
+import signal
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -382,7 +386,7 @@ CASES = [
     Case("urdf_unknown_parent", "urdf-invalid", [(X, "<parent link=\"base_link\"/>", "<parent link=\"base_lnk\"/>")]),
     Case("qos_mismatch", "qos-incompatible", [(CPP, "rclcpp::SystemDefaultsQoS()", "rclcpp::SensorDataQoS()")]),
     Case("cpp_segfault", "crash", [(CPP, "    robo_msgs::msg::Status msg;\n", "    robo_msgs::msg::Status msg;\n    int * p = nullptr; *p = static_cast<int>(speed_);\n")], fixable=False),
-    Case("cpp_uninit_param", "parameter-undeclared", [(CPP, "    RCLCPP_INFO(get_logger(), \"base driver ready\");", "    get_parameter(\"frame_id\").as_string();")]),
+    Case("cpp_uninit_param", "parameter-undeclared", [(CPP, "    RCLCPP_INFO(get_logger(), \"base driver ready\");", "    get_parameter(\"frame_id\").as_string();")], fixable=False),  # only the author knows the default
     Case("launch_syntax", "launch-error", [(L, "    urdf = os.path.join(share, 'urdf', 'robo.urdf.xacro')\n", "    urdf = os.path.join(share, 'urdf', 'robo.urdf.xacro'\n")]),
     Case("launch_name_error", "launch-error", [(L, "from launch.substitutions import Command\n", "")]),
     Case("controller_type_typo", "plugin-missing", [(CY, "JointStateBroadcaster", "JointStateBroadcster")], CONTROL),
@@ -392,22 +396,20 @@ CASES = [
 
 
 def write_workspace(ws: Path, edits=()):
-    for rel, text in HEALTHY.items():
-        path = ws / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+    files: dict[str, str | None] = dict(HEALTHY)
     for rel, old, new in edits:
-        path = ws / rel
-        if old is None:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(new)
-        elif new is None:
-            path.unlink()
-        else:
-            text = path.read_text()
-            if old not in text:
+        if old is not None and new is not None:
+            if old not in (files[rel] or ""):
                 raise SystemExit(f"edit does not apply: {rel}: {old!r}")
-            path.write_text(text.replace(old, new))
+            new = files[rel].replace(old, new)
+        files[rel] = new
+    for rel, text in files.items():
+        path = ws / rel
+        if text is None:
+            path.unlink(missing_ok=True)
+        elif not path.exists() or path.read_text() != text:  # unchanged files keep their time, so they are not built again
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
 
 
 def ros_setup() -> str:
@@ -418,8 +420,24 @@ def ros_setup() -> str:
 def shell(ws: Path, command: str, domain: int, timeout=400):
     overlay = "[ -f install/setup.bash ] && . install/setup.bash;" if not command.startswith("colcon") else ""
     env = dict(os.environ, ROS_DOMAIN_ID=str(domain), ROS_LOG_DIR=str(ws / "roslog"), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST")
-    done = subprocess.run(["bash", "-c", f". {ros_setup()}; {overlay} {command}"], cwd=ws, env=env, text=True,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, errors="replace")
+    process = subprocess.Popen(["bash", "-c", f". {ros_setup()}; {overlay} {command}"], cwd=ws, env=env, text=True, start_new_session=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, errors="replace")
+    lines: list[str] = []
+    reader = threading.Thread(target=lambda: lines.extend(process.stdout), daemon=True)  # an abandoned node keeps the pipe open
+    reader.start()
+    try:
+        process.wait(timeout)
+    finally:
+        # `timeout` makes a process group of its own, so look for the whole session: a launch that crashes abandons its nodes
+        for sig in (signal.SIGINT, signal.SIGKILL):
+            left = [int(p) for p in subprocess.run(["pgrep", "-s", str(process.pid)], capture_output=True, text=True).stdout.split()]
+            for pid in left:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, sig)
+            if left:
+                time.sleep(2)
+    reader.join(5)
+    done = subprocess.CompletedProcess(command, process.returncode, "".join(lines))
     return done.returncode, done.stdout
 
 
@@ -439,14 +457,18 @@ def capture(case: Case, out: Path, lab: Path, domain: int):
     return case.id, code, ""
 
 
-def repair(case: Case, lab: Path, domain: int):
+def repair(case: Case, lab: Path, domain: int, fast: bool = False):
     """Break a workspace, let rosmedic repair it, then judge the result without rosmedic."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
     from rosmedic.model import Risk
     from rosmedic.session import repair as run_repair
     from rosmedic.workspace import Workspace
-    ws = lab / case.id
-    if not (ws / "install").exists() or (ws / ".rosmedic").exists():
+    ws = lab / ("ws" if fast else case.id)
+    if fast:  # lab/ws is this case's own copy of the built healthy workspace
+        write_workspace(ws, case.edits)
+        if not case.command.startswith("colcon"):
+            shell(ws, "colcon build", domain)
+    elif not (ws / "install").exists() or (ws / ".rosmedic").exists():
         shutil.rmtree(ws, ignore_errors=True)
         write_workspace(ws, case.edits)
         if not case.command.startswith("colcon"):
@@ -466,16 +488,50 @@ def repair(case: Case, lab: Path, domain: int):
             and "process has died" not in text.split("user interrupted")[0]
     changed = [p for p, old in before.items() if p.is_file() and p.read_bytes() != old]
     steps = "; ".join(f"{s.fix.title} -> {s.outcome}" for s in result.steps)
-    return {"id": case.id, "fixable": case.fixable, "claims": result.last.healthy, "works": good, "changed": len(changed), "steps": steps}
+    from rosmedic.engine import roots
+    first = result.runs[0]
+    if os.environ.get("KEEP_LOGS"):
+        out = Path(os.environ["KEEP_LOGS"])
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copy(first.log_path, out / f"{case.id}.log")
+        (out / f"{case.id}.json").write_text(json.dumps({"id": case.id, "cause": case.cause, "command": case.command, "exit": first.exit, "workspace": str(ws), "distro": ros_setup().split("/")[3]}, indent=1))
+    return {"cause": case.cause, "said": [f.rule for f in roots(first.findings)], "id": case.id, "fixable": case.fixable, "claims": result.last.healthy, "works": good, "changed": len(changed), "steps": steps}
 
 
-def repair_in_child(case, lab, domain):
-    done = subprocess.run([sys.executable, __file__, "repair-one", "-", "--only", case.id, "--lab", str(lab), "--domain", str(domain)],
-                          text=True, capture_output=True, timeout=500)
+# faults that an earlier healthy build hides, because its files are still in install/
+NEEDS_CLEAN_BUILD = {"dep_order_package_xml", "launch_not_installed", "config_not_installed", "py_entry_point_missing"}
+
+
+def prepare_base(lab: Path):
+    """Build the healthy workspace once, at lab/ws."""
+    base, ws = lab / "base", lab / "ws"
+    if not (base / "install/robo_bringup").exists():
+        for folder in (base, ws):
+            shutil.rmtree(folder, ignore_errors=True)
+        write_workspace(ws)
+        code, text = shell(ws, "colcon build", 9)
+        if code:
+            raise SystemExit("the healthy workspace does not build:\n" + text[-2000:])
+        shutil.copytree(ws, base, symlinks=True)
+        shutil.rmtree(ws)
+    ws.mkdir(exist_ok=True)
+
+
+def repair_in_child(case, lab, domain, fast=False):
+    command = [sys.executable, __file__, "repair-one", "-", "--only", case.id, "--lab", str(lab), "--domain", str(domain)]
+    copy = lab / f"copy_{case.id}"
+    if fast:
+        # every case sees its own copy at the same path, so the saved CMake paths stay right and only the broken package is built
+        shutil.rmtree(copy, ignore_errors=True)
+        shutil.copytree(lab / "base", copy, symlinks=True)
+        command = ["unshare", "-m", "--propagation", "private", "bash", "-c", 'mount --bind "$1" "$2" && shift 2 && exec "$@"', "_", str(copy), str(lab / "ws"), *command, "--fast"]
+    done = subprocess.run(command, text=True, capture_output=True, timeout=500)
+    if fast:
+        shutil.rmtree(copy, ignore_errors=True)
     try:
         return json.loads(done.stdout.strip().splitlines()[-1])
     except (IndexError, json.JSONDecodeError):
-        return {"id": case.id, "fixable": case.fixable, "claims": None, "works": None, "changed": 0, "steps": "CRASHED " + done.stderr[-1500:]}
+        return {"id": case.id, "cause": case.cause, "said": None, "fixable": case.fixable, "claims": None, "works": None, "changed": 0, "steps": "CRASHED " + done.stderr[-1500:]}
 
 
 def main():
@@ -486,15 +542,17 @@ def main():
     ap.add_argument("--only")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--domain", type=int, default=10)
-    ap.add_argument("--skip-healthy", action="store_true")
+    ap.add_argument("--fast", action="store_true", help="build the healthy packages only once (launch cases, needs root)")
     a = ap.parse_args()
     if a.what == "repair-one":
-        print(json.dumps(repair(next(c for c in CASES if c.id == a.only), a.lab, a.domain)))
+        print(json.dumps(repair(next(c for c in CASES if c.id == a.only), a.lab, a.domain, a.fast)))
         return
     if a.what == "repair":
         cases = [c for c in CASES if (not a.only or c.id in a.only.split(",")) and not c.id.startswith("healthy")]
+        if a.fast:
+            prepare_base(a.lab)
         with ThreadPoolExecutor(a.jobs) as pool:
-            for job in [pool.submit(repair_in_child, c, a.lab, 10 + i) for i, c in enumerate(cases)]:
+            for job in [pool.submit(repair_in_child, c, a.lab, 10 + i, a.fast and c.id not in NEEDS_CLEAN_BUILD) for i, c in enumerate(cases)]:
                 r = job.result()
                 if r["works"] is None:
                     word = "CRASH"
@@ -502,7 +560,7 @@ def main():
                     word = "WRONG-CLAIM"
                 else:
                     word = "repaired" if r["works"] else "not-repaired" if r["fixable"] else "left-alone"
-                print(f"{word:12} {r['id']:30} files changed {r['changed']}  {r['steps']}", flush=True)
+                print(f"{word:12} {r['id']:30} files changed {r['changed']}  expected {r['cause']} said {r['said']}  {r['steps']}", flush=True)
         return
     a.out.mkdir(parents=True, exist_ok=True)
     cases = [c for c in CASES if not a.only or c.id in a.only.split(",")]

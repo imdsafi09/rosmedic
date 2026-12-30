@@ -1,0 +1,6 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/ws/roslog/2026-12-30-23-29-58-418820-Imad-5588
+[INFO] [launch]: Default logging verbosity is set to INFO
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): executed command failed. Command: xacro /root/rosmedic_lab/ws/install/robo_bringup/share/robo_bringup/urdf/robo.urdf.xacro
+Captured stderr output: error: unknown macro name: xacro:wheel
+when processing file: /root/rosmedic_lab/ws/install/robo_bringup/share/robo_bringup/urdf/robo.urdf.xacro
+

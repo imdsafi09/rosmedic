@@ -1,0 +1,8 @@
+{
+ "id": "h_setup_py_syntax",
+ "cause": "python-exception",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/h_setup_py_syntax",
+ "distro": "lyrical"
+}

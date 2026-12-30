@@ -1,0 +1,8 @@
+{
+ "id": "h_msg_unknown_type",
+ "cause": "interface-type",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/h_msg_unknown_type",
+ "distro": "lyrical"
+}

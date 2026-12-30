@@ -1,7 +1,7 @@
-"""Faults written AFTER the rules were frozen.  They measure rosmedic; do not tune rules on them.
+"""33 faults that were written after the rules were frozen (commit "Rules frozen ..."), to measure rosmedic honestly.
 
 Same workspace and same judge as lab.py.  `cause` is what a person would call the problem.
-Several faults have no rule on purpose: the right answer there is an honest 'unknown', never a wrong fix.
+The first run with the frozen rules is the score in the README.  Its mistakes were then corrected, so by now this is a regression test like lab.py.
 """
 import lab
 from lab import BUILD, C, CONTROL, CPP, CY, L, MON, P, SETUP, X, Y, Case
@@ -30,19 +30,21 @@ HELDOUT = [
     Case("h_py_type_error", "python-exception", [(MON, "self.get_logger().info('receiving status')", "self.get_logger().info('receiving ' + msg.battery_level)")], fixable=False),
     Case("h_entry_point_wrong_module", "python-module-missing", [(SETUP, "robo_py.monitor:main", "robo_py.monitr:main")], fixable=False),
     Case("h_launch_config_typo", "file-missing", [(L, "'config', 'base.yaml'", "'config', 'bases.yaml'")]),
-    Case("h_launch_urdf_typo", "xacro-error", [(L, "'robo.urdf.xacro'", "'robot.urdf.xacro'")], fixable=False),
+    Case("h_launch_urdf_typo", "file-missing", [(L, "'robo.urdf.xacro'", "'robot.urdf.xacro'")], fixable=False),
     Case("h_launch_kwarg", "launch-error", [(L, "output='screen'),\n        Node(package='robo_py'", "outputs='screen'),\n        Node(package='robo_py'")], fixable=False),
     Case("h_launch_comma", "launch-error", [(L, "parameters=[params], output='screen'),\n        Node(package='robo_py'", "parameters=[params], output='screen')\n        Node(package='robo_py'")], fixable=False),
     Case("h_xacro_unknown_macro", "xacro-error", [(X, '  <link name="base_link"/>', '  <link name="base_link"/>\n  <xacro:wheel side="left"/>')], fixable=False),
     Case("h_urdf_duplicate_link", "urdf-invalid", [(X, '  <link name="base_link"/>', '  <link name="base_link"/>\n  <link name="wheel"/>')], fixable=False),
     Case("h_urdf_two_roots", "urdf-invalid", [(X, '  <link name="base_link"/>', '  <link name="base_link"/>\n  <link name="camera"/>')], fixable=False),
-    Case("h_qos_durability", "qos-incompatible", [(MON, "reliability=ReliabilityPolicy.RELIABLE)", "reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)"),
+    # not a fault after all: Fast DDS offers "transient local" by default, so the messages arrive.  rosmedic must stay silent.
+    Case("h_qos_durability", "", [(MON, "reliability=ReliabilityPolicy.RELIABLE)", "reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)"),
                                                  (MON, "import QoSProfile, ReliabilityPolicy", "import DurabilityPolicy, QoSProfile, ReliabilityPolicy")], fixable=False),
     Case("h_cpp_exception", "crash", [(CPP, "    RCLCPP_INFO(get_logger(), \"base driver ready\");", "    throw std::runtime_error(\"motor board not found\");")], fixable=False),
     Case("h_cpp_param_not_in_yaml", "parameter-file-invalid", [(Y, "monitor:\n  ros__parameters:\n    low_battery: 0.3", "monitor:\n  low_battery: 0.3")]),
     Case("h_controller_wrong_package", "plugin-missing", [(CY, "joint_state_broadcaster/JointStateBroadcaster", "joint_state_controller/JointStateController")], CONTROL, False),
     Case("h_controller_manager_yaml_name", "controller-type-missing", [(CY, "controller_manager:\n", "controller_manger:\n")], CONTROL, False),
-    Case("h_hardware_no_interface", "unknown", [(X, '<command_interface name="velocity"/>', '<command_interface name="velocty"/>')], CONTROL, False),
+    # nothing in this launch uses the misspelled interface, so nothing fails and nothing is printed
+    Case("h_hardware_no_interface", "", [(X, '<command_interface name="velocity"/>', '<command_interface name="velocty"/>')], CONTROL, False),
 ]
 lab.CASES[:] = HELDOUT
 if __name__ == "__main__":

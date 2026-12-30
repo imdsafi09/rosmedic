@@ -1,0 +1,27 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/ws/roslog/2026-12-30-23-28-11-998245-Imad-2464
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [2479]
+[INFO] [monitor-2]: process started with pid [2480]
+[INFO] [robot_state_publisher-3]: process started with pid [2481]
+[base_driver-1] [INFO] [1798640892.263740213] [base_driver]: base driver ready
+[robot_state_publisher-3] [INFO] [1798640892.266003103] [robot_state_publisher]: Robot initialized
+[monitor-2] Traceback (most recent call last):
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor", line 33, in <module>
+[monitor-2]     sys.exit(load_entry_point('robo-py==0.1.0', 'console_scripts', 'monitor')())
+[monitor-2]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 26, in main
+[monitor-2]     node = Monitor()
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 11, in __init__
+[monitor-2]     self.limit = slef.declare_parameter('low_battery', 0.2).value
+[monitor-2]                  ^^^^
+[monitor-2] NameError: name 'slef' is not defined
+[ERROR] [monitor-2]: process has died [pid 2480, exit code 1, cmd '/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor --ros-args -r __node:=monitor --params-file /root/rosmedic_lab/ws/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[robot_state_publisher-3] [INFO] [1798640899.055008186] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798640899.055012714] [rclcpp]: signal_handler(signum=2)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [base_driver-1]: sending signal 'SIGINT' to process[base_driver-1]
+[robot_state_publisher-3] [INFO] [1798640899.070214372] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798640899.071723426] [rclcpp]: signal_handler(signum=2)
+[INFO] [base_driver-1]: process has finished cleanly [pid 2479]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 2481]

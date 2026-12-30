@@ -1,0 +1,8 @@
+{
+ "id": "h_find_package_typo",
+ "cause": "cmake-package-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/h_find_package_typo",
+ "distro": "lyrical"
+}

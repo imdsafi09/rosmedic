@@ -1,0 +1,8 @@
+{
+ "id": "h_cpp_undeclared",
+ "cause": "compile-error",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_cpp_undeclared",
+ "distro": "lyrical"
+}

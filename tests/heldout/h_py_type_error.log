@@ -1,0 +1,44 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/ws/roslog/2026-12-30-23-28-45-473430-Imad-3386
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [3401]
+[INFO] [monitor-2]: process started with pid [3402]
+[INFO] [robot_state_publisher-3]: process started with pid [3403]
+[robot_state_publisher-3] [INFO] [1798640925.663839047] [robot_state_publisher]: Robot initialized
+[base_driver-1] [INFO] [1798640925.665989336] [base_driver]: base driver ready
+[monitor-2] Traceback (most recent call last):
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor", line 33, in <module>
+[monitor-2]     sys.exit(load_entry_point('robo-py==0.1.0', 'console_scripts', 'monitor')())
+[monitor-2]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 28, in main
+[monitor-2]     rclpy.spin(node)
+[monitor-2]     ~~~~~~~~~~^^^^^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/__init__.py", line 324, in spin
+[monitor-2]     executor.spin_once()
+[monitor-2]     ~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1033, in spin_once
+[monitor-2]     self._spin_once_impl(timeout_sec)
+[monitor-2]     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1025, in _spin_once_impl
+[monitor-2]     raise exception
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/task.py", line 351, in _execute_coroutine_step
+[monitor-2]     result = coro.send(None)
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 683, in handler
+[monitor-2]     await call_coroutine()
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 564, in _execute
+[monitor-2]     await await_or_execute(sub.callback, *msg_tuple)
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 139, in await_or_execute
+[monitor-2]     return callback(*args)
+[monitor-2]   File "/root/rosmedic_lab/ws/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 19, in on_status
+[monitor-2]     self.get_logger().info('receiving ' + msg.battery_level)
+[monitor-2]                            ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+[monitor-2] TypeError: can only concatenate str (not "float") to str
+[ERROR] [monitor-2]: process has died [pid 3402, exit code 1, cmd '/root/rosmedic_lab/ws/install/robo_py/lib/robo_py/monitor --ros-args -r __node:=monitor --params-file /root/rosmedic_lab/ws/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[base_driver-1] [INFO] [1798640932.566221188] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-3] [INFO] [1798640932.566245523] [rclcpp]: signal_handler(signum=2)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [base_driver-1]: sending signal 'SIGINT' to process[base_driver-1]
+[robot_state_publisher-3] [INFO] [1798640932.574441046] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798640932.575269401] [rclcpp]: signal_handler(signum=2)
+[INFO] [base_driver-1]: process has finished cleanly [pid 3401]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 3403]

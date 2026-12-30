@@ -1,0 +1,8 @@
+{
+ "id": "h_cmake_paren",
+ "cause": "cmake-syntax",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/h_cmake_paren",
+ "distro": "lyrical"
+}

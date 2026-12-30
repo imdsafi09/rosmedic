@@ -1,0 +1,8 @@
+{
+ "id": "h_cpp_wrong_type",
+ "cause": "compile-error",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/h_cpp_wrong_type",
+ "distro": "lyrical"
+}
