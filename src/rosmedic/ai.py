@@ -74,7 +74,7 @@ class Claude:
             try:
                 import anthropic
             except ImportError as err:
-                raise AIError("Claude needs the Anthropic package: pip install 'rosmedic[claude]'") from err
+                raise AIError("Claude needs one Python package: pip install --user anthropic  (on Ubuntu 24.04 and newer add --break-system-packages)") from err
             client = anthropic.Anthropic(timeout=300.0)
         self.client = client
 
@@ -117,6 +117,9 @@ class Ollama:
         self.url = (url or os.environ.get("OLLAMA_HOST") or OLLAMA_URL).rstrip("/")
         if "://" not in self.url:
             self.url = "http://" + self.url
+        if not re.search(r":\d+$", self.url) and self.url.startswith("http://"):
+            self.url += ":11434"
+        self.url = self.url.replace("//0.0.0.0", "//127.0.0.1")  # the address to listen on, not one to call
         self.timeout = timeout
         self.model = model or os.environ.get("ROSMEDIC_OLLAMA_MODEL") or self._first_model()
 

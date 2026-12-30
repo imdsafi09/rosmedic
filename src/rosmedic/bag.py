@@ -151,14 +151,27 @@ def _mcap(files: list[Path], topics: dict[str, Topic]) -> Iterator[tuple[str, fl
                 raise BagError(f"{path.name} cannot be read: {err}") from err
         return
     try:
-        from mcap.reader import make_reader
+        from mcap.exceptions import McapError
+        from mcap.reader import NonSeekingReader, make_reader
     except ImportError as err:
-        raise BagError("Reading .mcap needs a loaded ROS 2 shell (source /opt/ros/<distro>/setup.bash) or `pip install 'rosmedic[bag]'`") from err
+        raise BagError("Reading .mcap needs a loaded ROS 2 shell (source /opt/ros/<distro>/setup.bash) or `pip install --user mcap` (on Ubuntu 24.04 and newer add --break-system-packages)") from err
+    bad = (McapError, struct.error, EOFError, ValueError, OSError)
     for path in files:
         with open(path, "rb") as handle:
-            for schema, channel, message in make_reader(handle).iter_messages():
-                topics.setdefault(channel.topic, Topic(channel.topic, schema.name if schema else "", channel.metadata.get("offered_qos_profiles", "")))
-                yield channel.topic, message.log_time * 1e-9, message.data[:65536]
+            reader, order = make_reader(handle), True
+            try:
+                reader.get_summary()
+            except bad:  # cut off, for example by a power loss: read from the start as far as it goes
+                handle.seek(0)
+                reader, order = NonSeekingReader(handle), False
+            try:
+                for schema, channel, message in reader.iter_messages(log_time_order=order):
+                    topics.setdefault(channel.topic, Topic(channel.topic, schema.name if schema else "", channel.metadata.get("offered_qos_profiles", "")))
+                    yield channel.topic, message.log_time * 1e-9, message.data[:65536]
+            except bad as err:
+                raise BagError(f"{path.name} is damaged or was cut off: {err or type(err).__name__}") from err
+            if not order:
+                raise BagError(f"{path.name} was cut off before it was closed")
 
 
 def load(path: str | Path) -> Bag:
@@ -216,8 +229,8 @@ def tell(title: str, *commands: str) -> Fix:
 def check(bag: Bag) -> list[Finding]:
     out: list[Finding] = []
     if bag.broken:
-        out.append(finding("bag-damaged", bag.path.name, "The recording is damaged", bag.broken, "read until the damaged part", Severity.ERROR,
-                           fixes=[tell("Rebuild the index", f"ros2 bag reindex {bag.path}")]))
+        out.append(finding("bag-damaged", bag.path.name, "The recording is damaged", bag.broken, f"readable for {bag.end - bag.start:.1f} s, {sum(t.count for t in bag.topics.values())} messages", Severity.ERROR,
+                           fixes=[tell("Recover the readable part", "mcap recover damaged.mcap -o recovered.mcap") if ".mcap" in bag.broken else tell("Rebuild the index", f"ros2 bag reindex {bag.path}")]))
     length = bag.end - bag.start
     if bag.path.is_dir() and not (bag.path / "metadata.yaml").exists():
         out.append(finding("bag-metadata-missing", bag.path.name, "metadata.yaml is missing", "The recorder was stopped hard, so the recording has no index. ros2 bag cannot play it until it is rebuilt.",

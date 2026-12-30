@@ -10,7 +10,8 @@ from .rules.base import Context
 from .workspace import Workspace
 
 GENERIC = {"crash", "python-exception", "launch-error", "controller-start-failed", "compile-error"}  # only when nothing exact matches
-BENIGN = re.compile(r"context cannot be slept with because it's invalid|publisher's context is invalid|rcl_shutdown already called|the given context is not valid", re.I)
+BENIGN = re.compile(r"context cannot be slept with because it's invalid|publisher's context is invalid|rcl_shutdown already called|the given context is not valid|"
+                    r"No 3D sensor plugin\(s\) defined for octomap updates", re.I)  # MoveIt prints this as an error whenever no octomap is used
 PHASES = {"build": 0, "launch": 1, "run": 2, "data": 3}
 
 
@@ -108,13 +109,26 @@ def link(findings: list[Finding], log: Reader) -> None:
             if weak and same:
                 f.because_of = cause.id
             elif f.phase == "build" and cause.phase == "build" and same and first(cause) < first(f) and (
-                    cause.rule in ("package-xml-invalid", "interface-name") or f.rule == cause.rule == "compile-error"):
+                    cause.rule in ("package-xml-invalid", "interface-name", "interface-type") or f.rule == cause.rule == "compile-error"):
                 f.because_of = cause.id
             elif f.rule in ("controller-start-failed", "action-server-missing") or f.rule == "crash" and any(p.startswith("spawner") for p in processes):
                 if cause.rule in ("plugin-missing", "controller-type-missing", "control-interface-conflict", "parameter-file-invalid", "library-missing", "urdf-invalid", "xacro-error"):
                     f.because_of = cause.id
             if f.because_of:
                 break
+    # "failed to send trajectory to controller X" follows from "X did not start"
+    named = [(f, name) for f in findings for name in re.split(r"[:|]", f.key) if f.rule in ("controller-start-failed", "action-server-missing", "plugin-missing") and len(name) > 5]
+    for f in findings:
+        if f.rule == "unexplained" and not f.because_of:
+            hit = next((c for c, name in named if all(name.split("/")[0] in events[i].text for i in f.events)), None)
+            f.because_of = (hit.because_of or hit.id) if hit else None
+    for f in findings:  # xacro prints its own traceback after the real message
+        if f.rule == "python-exception" and not f.because_of and all("/bin/xacro" in events[i].text for i in f.events):
+            boss = next((c for c in findings if c.rule in ("file-missing", "xacro-error")), None)
+            f.because_of = boss.id if boss else None
+        if f.rule == "python-exception" and not f.because_of and all("colcon_core/executor" in events[i].text for i in f.events):  # colcon reports that a package failed
+            boss = next((c for c in sorted(findings, key=first) if c is not f and not c.because_of and first(c) < first(f) and c.severity >= Severity.ERROR), None)
+            f.because_of = boss.id if boss else None
     # a dead process explains the ones that waited for it
     dead = [f for f in findings if f.rule == "crash" and not f.because_of]
     for f in findings:

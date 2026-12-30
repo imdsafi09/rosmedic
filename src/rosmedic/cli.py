@@ -174,6 +174,11 @@ def do_diagnose(a) -> int:
             log.read_file(path)
         else:
             raise PatchError(f"there is no file or folder {item}")
+    if log.distro and not a.distro and log.distro != ws.distro:
+        if ws.distro:
+            say(f"This log was written by ROS 2 {log.distro.title()}, but this computer has {ws.distro.title()}. Packages are checked against {ws.distro.title()}.")
+        else:
+            ws.distro = log.distro
     findings += diagnose(log, ws)
     for path in recordings:
         try:
@@ -286,6 +291,7 @@ def do_undo(a) -> int:
         raise PatchError(f"{number} is not a fix number; see `rosmedic history`")
     for path in journal.undo(number, a.force):
         print(f"restored {path}")
+    say("Build again so that the installed files match.")
     return OK
 
 

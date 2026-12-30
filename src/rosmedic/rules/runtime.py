@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..model import Confidence, Evidence, Risk, Severity
 from ..workspace import closest, read
-from .base import Draft, file_evidence, manual, rule, squeeze
+from .base import Draft, file_evidence, manual, python_fix, rule, squeeze
 
 SURE, LIKELY, MAYBE = Confidence.CONFIRMED, Confidence.LIKELY, Confidence.POSSIBLE
 YAML = (".yaml", ".yml")
@@ -427,10 +427,30 @@ def python_exception(ctx, event, m):
         return None
     frames = [(ws.to_source(p, event.package), n, fn) for p, n, fn in event.data.get("frames", [])]
     mine = [(p, n, fn) for p, n, fn in frames if p]
-    where = f"{ws.short(mine[-1][0])}:{mine[-1][1]}" if mine else event.process
-    f = ctx.finding("python-exception", event, f"{kind} in {where}", f"{kind}: {message}".strip(": "), LIKELY, where)
+    where = f"{ws.short(mine[-1][0])}:{mine[-1][1]}" if mine else event.process or event.package or "the program"
+    if not mine and kind in ("SyntaxError", "IndentationError", "TabError") and event.data.get("frames"):  # the last entry is the broken file
+        broken = event.data["frames"][-1]
+        where = f"{Path(broken[0]).name}:{broken[1]}" if not broken[0].startswith("<") else where
+    f = ctx.finding("python-exception", event, f"{kind} in {where}", f"{kind}: {message}".strip(": "), LIKELY, where, phase="build" if event.package else "run")
+    if kind == "SyntaxError" and "run_setup" in event.text:  # colcon runs setup.py as "<string>", so look for the line it quotes
+        quoted = re.findall(r'File "<string>", line (\d+)\n\s*(\S[^\n]*)', event.text)
+        if quoted:
+            line, code = int(quoted[-1][0]), quoted[-1][1].strip()
+            hits = [p for p in (x.folder / "setup.py" for x in ws.packages.values()) if (read(p) or "").split("\n")[line - 1:line] and (read(p) or "").split("\n")[line - 1].strip() == code]
+            if len(hits) == 1:
+                mine = [(hits[0], line, "")]
+                where = f"{ws.short(hits[0])}:{line}"
+        f.phase, f.key, f.title = "build", where, f"SyntaxError in {where if mine else 'a setup.py'}"
+    if kind == "SyntaxError" and mine:
+        f.fixes = python_fix(ws, mine[-1][0], int(mine[-1][1]), message)
     if mine:
         f.evidence.append(file_evidence(ws, mine[-1][0], mine[-1][1], f"in {mine[-1][2] or 'the file'}"))
+    wrong = re.search(r"(?:name '(\w+)' is not defined|cannot import name '(\w+)').*?Did you mean:? '(\w+)'", message)
+    if wrong and mine:
+        name, draft = wrong[1] or wrong[2], Draft(ws)
+        if draft.replace_word(mine[-1][0], mine[-1][1], name, wrong[3]):
+            f.cause = f"There is no {name}; Python suggests {wrong[3]}."
+            f.fixes = draft.fix(f"Change {name} to {wrong[3]}", Risk.REVIEW)
     lost = re.search(r"'(\w+)' object has no attribute '(\w+)'", message)
     if lost and mine:
         text = read(mine[-1][0]) or ""

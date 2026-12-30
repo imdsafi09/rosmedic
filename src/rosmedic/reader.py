@@ -78,7 +78,9 @@ class Reader:
         self._open: dict[str, Event] = {}  # event per process that can still grow
         self._trace: dict[str, Event] = {}
         self._shutdown = False
+        self._signalled: set[str] = set()
         self._package = ""
+        self.distro = ""  # the ROS 2 version that wrote the log
 
     # ------------------------------------------------------------ input
     def read_text(self, text: str, source: str = "<text>", package: str = "") -> "Reader":
@@ -91,10 +93,14 @@ class Reader:
     def feed(self, lines: Iterable[str], source: str, package: str = "") -> "Reader":
         self.sources.append(source)
         self._package, self._shutdown = package, False
+        self._signalled.clear()
         self._open.clear()
         self._trace.clear()
         for number, line in enumerate(lines, 1):
             self.lines += 1
+            if not self.distro and "/opt/ros/" in line:
+                named = re.search(r"/opt/ros/([a-z]+)/", line)
+                self.distro = named[1] if named else ""
             self._line(ANSI.sub("", line.rstrip("\n")), source, number)
         for event in list(self._trace.values()):
             self._end_trace(event)
@@ -240,11 +246,14 @@ class Reader:
             self.last_stamp = stamp if self.last_stamp is None else max(self.last_stamp, stamp)
         if SHUTDOWN.search(text):
             self._shutdown = True
+        if process and "signal_handler(SIG" in text:  # launch does not always say that it was stopped, but its nodes do
+            self._signalled.add(process)
+            self._shutdown = self._shutdown or len(self._signalled) > 1
         if severity < Severity.WARN and not KEEP_INFO.search(text):
             self._open.pop(slot, None)
             return
         event = Event(len(self.events), source, number, severity, kind, text, process, node, self._package, stamp,
-                      stamp, shutdown=self._shutdown, data=data or {})
+                      stamp, shutdown=self._shutdown or process in self._signalled, data=data or {})
         self._open[slot] = self._store(event)
 
     def _store(self, event: Event) -> Event:

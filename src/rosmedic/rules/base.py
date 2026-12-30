@@ -296,3 +296,33 @@ def repair_xml(text: str, line: int) -> str | None:
             if well_formed(attempt):
                 good.append(attempt)
     return good[0] if len(good) == 1 else None
+
+
+def python_fix(ws: Workspace, path: Path, line: int, message: str) -> list[Fix]:
+    """Add the one missing character that makes a Python file readable again; Python itself confirms it."""
+    closed = re.search(r"'([(\[{])' was never closed", message)
+    if closed:
+        mark, first = {"(": ")", "[": "]", "{": "}"}[closed[1]], line - 1
+    elif "forgot a comma" in message:
+        mark, first = ",", line - 2
+    elif "expected ':'" in message:
+        mark, first = ":", line - 1
+    else:
+        return []
+    text = read(path) or ""
+    lines, good = text.split("\n"), []
+    for at in range(max(first, 0), min(line + 12, len(lines))):
+        code = re.sub(r"\s+#[^'\"]*$", "", lines[at]).rstrip()
+        if not code:
+            continue
+        attempt = "\n".join([*lines[:at], code + mark + lines[at][len(code):], *lines[at + 1:]])
+        try:
+            compile(attempt, path.name, "exec", dont_inherit=True)
+            good.append(attempt)
+        except (SyntaxError, ValueError):
+            continue
+    if not good or mark in ",:" and len(good) > 1:  # several places would do: a person must choose
+        return []
+    draft = Draft(ws)
+    draft.set(path, good[0])
+    return draft.fix(f"Add the missing {mark}", Risk.SAFE if closed else Risk.REVIEW)

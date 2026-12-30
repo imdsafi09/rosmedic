@@ -49,6 +49,10 @@ def cmake_package(ctx, event, m):
                         fixes=draft.fix(f"Add <depend>{name}</depend> to package.xml"))
         f.evidence += here + [Evidence("file", f"no <depend>{name}</depend>", ws.short(info.folder / "package.xml"))]
         return f
+    if name in ctx.log.packages and package and name not in ws.packages:  # the log shows that it belongs to the workspace, which is not here
+        return ctx.finding("dependency-undeclared", event, f"{package} probably does not declare its dependency on {name}",
+                           f"{name} is part of the same workspace, but it was not built before {package}. That happens when package.xml of {package} does not list it.",
+                           LIKELY, f"{package}/{name}", fixes=[manual(f"Add <depend>{name}</depend> to package.xml of {package}")])
     if ws.share(name):
         f = ctx.finding("cmake-package-missing", event, f"{name} is installed but was not visible to the build",
                         f"{name} exists in {ws.share(name).parent.parent}, but the shell that ran the build had not loaded it.", LIKELY, name, phase="build")
@@ -182,7 +186,8 @@ def undefined(ctx, event, m):
     if vtable:
         f.cause = f"The class {vtable[1]} has a virtual function that is declared but never defined, or its .cpp file is not in CMakeLists.txt."
         name, owner = "", vtable[1].split("::")[-1]
-    pattern = re.compile(rf"\b{re.escape(owner)}\s*::\s*~?{re.escape(name) if name else r'\w+'}\s*\(" if owner and not owner.islower() or vtable
+    word = re.escape(name) or r"\w+"
+    pattern = re.compile(rf"\b{re.escape(owner)}\s*::\s*~?{word}\s*\(" if owner and not owner.islower() or vtable
                          else rf"^[\w:<>,&*\s]*\b{re.escape(name)}\s*\([^;{{}}]*\)\s*(?:const\s*)?(?:noexcept\s*)?\{{", re.M)
     if package not in ws.packages:
         f.cause = f.cause or f"{symbol} is declared, but no compiled file or linked library defines it."
@@ -238,6 +243,10 @@ def unknown_command(ctx, event, m):
         f.fixes.append(manual("See everything else that changed between ROS 2 versions",
                               f"pip install distrohop && distrohop scan src --to {ws.distro or 'lyrical'}"))
         return f
+    if name == "ament_target_dependencies" and not exists and ws.distro in ("lyrical", "rolling"):  # the source is not here
+        return ctx.finding("removed-api", event, "ament_target_dependencies no longer exists",
+                           f"ROS 2 {ws.distro.title()} removed ament_target_dependencies. Targets are now linked with target_link_libraries.", LIKELY, package,
+                           fixes=[manual("Use target_link_libraries(<target> ${<package>_TARGETS}) instead")])
     if exists or owner and not folder:
         f = ctx.finding("cmake-find-package-missing", event, f"{name} needs find_package({owner})",
                         f"The command {name} comes from {owner}, which CMakeLists.txt does not load.", SURE if exists else LIKELY, f"{package}/{name}", phase="build")
@@ -342,6 +351,56 @@ def field_name(ctx, event, m):
     return f
 
 
+PRIMITIVES = ("bool", "byte", "char", "float32", "float64", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64", "string", "wstring")
+
+
+@rule("interface-type", "A message uses a type that does not exist, or whose package is not listed", "build",
+      r"Error processing '[^']*' of '([\w/]+)':\s+'+(\w+)'\s+is\s+an\s+invalid\s+message|rosidl_\w+.*?KeyError: '([a-z]\w*)'", ("cmake", "traceback"))
+def field_type(ctx, event, m):
+    ws, package = ctx.ws, event.package
+    if m[2]:
+        name = m[2]
+        f = ctx.finding("interface-type", event, f"There is no message type called {name}", f"{m[1]} uses {name}, which is neither a basic type nor a message name.", SURE, f"{package}/{name}")
+        spots = [(p, i) for p in (ws.files(package, (".msg", ".srv", ".action")) if package in ws.packages else [])
+                 for i, line in enumerate((read(p) or "").split("\n"), 1) if re.match(rf"\s*{name}\b", line)]
+        f.evidence += [file_evidence(ws, p, i) for p, i in spots[:3]]
+        near = closest(name, PRIMITIVES, 0.8)
+        if near and len(spots) == 1:
+            draft = Draft(ws)
+            if draft.replace_word(*spots[0], name, near):
+                f.fixes = draft.fix(f"Change {name} to {near}", Risk.REVIEW)
+        return f
+    name = m[3]
+    f = ctx.finding("interface-type", event, f"The messages of {package} use {name}, but do not list it", f"A message in {package} has a field from {name}. rosidl_generate_interfaces must name {name} "
+                    "under DEPENDENCIES, and package.xml must depend on it.", LIKELY, f"{package}/{name}")
+    cmake = cmake_path(ws, package)
+    if cmake and (ws.share(name) or name in ws.packages):
+        draft = Draft(ws)
+        add_find_package(draft, package, name)
+        add_depend(draft, package, name)
+        text = draft.text(cmake)
+        found = calls(text, "rosidl_generate_interfaces")
+        if len(found) == 1 and not re.search(rf"\b{name}\b", found[0][2]):
+            call = found[0]
+            inner = text[call.start(2):call.end(2)]
+            new = re.sub(r"\bDEPENDENCIES\b", f"DEPENDENCIES {name}", inner, count=1) if re.search(r"\bDEPENDENCIES\b", inner) else inner.rstrip() + f"\n  DEPENDENCIES {name}\n"
+            draft.set(cmake, text[:call.start(2)] + new + text[call.end(2):])
+            f.confidence, f.fixes = SURE, draft.fix(f"List {name} as a dependency of the messages")
+    return f
+
+
+@rule("cmake-syntax", "CMakeLists.txt cannot be read", "build", r"Parse error\.\s+([^\n]+)", ("cmake",))
+def cmake_syntax(ctx, event, m):
+    ws, line = ctx.ws, event.data.get("line", 0)
+    path = ws.to_source(event.data.get("path") or "CMakeLists.txt", event.package)
+    f = ctx.finding("cmake-syntax", event, f"CMakeLists.txt of {event.package or 'the package'} has a syntax error", squeeze(m[1]) + " The mistake is on the line shown or just above it.", LIKELY, event.package)
+    if path and line:
+        f.confidence = SURE
+        f.evidence.append(file_evidence(ws, path, line))
+    f.fixes = [manual("Close every bracket and quote in the command shown")]
+    return f
+
+
 @rule("package-xml-invalid", "package.xml is not valid XML", "build",
       r"Error parsing '([^']+package\.xml)'|(?:package\.xml|InvalidPackage).*?(?:not well-formed|mismatched tag|no element found|is invalid)|ExpatError|"
       r"Error\(s\) in package '([^']+package\.xml)'", ("text", "traceback", "ros"))
@@ -355,7 +414,11 @@ def package_xml(ctx, event, m):
     if path is None and len(broken) == 1:
         path = broken[0].folder / "package.xml"
     if path is None:
-        return None
+        if not (named or event.package):
+            return None
+        why = re.search(r"(?:ExpatError: |Error\(s\) in package[^\n]*\n)(.+)", event.text)
+        return ctx.finding("package-xml-invalid", event, f"package.xml of {event.package or named[1]} is not valid", squeeze(why[1]) if why else "The XML is broken.", LIKELY,
+                           f"{event.package or named[1]}/package.xml")
     text = read(path) or ""
     package = ws.package_of(path)
     where = re.search(r"line (\d+), column \d+", (ws.packages[package].error if package in ws.packages else "") or event.text)
@@ -417,7 +480,7 @@ def compile_error(ctx, event, m):
     hint = re.search(r"[‘'`](\w+)[’'](?:.*?); did you mean [‘'`](?:\w+::)*(\w+)[’']\?", message)
     draft = Draft(ws)
     if hint:
-        old = re.search(r"(?:no member named|has not been declared|was not declared|is not a member|undeclared).*?[‘'`](\w+)[’']", message)
+        old = re.search(r"no member named [‘'`](\w+)[’']", message)  # every other message starts with the wrong name
         old = old[1] if old else hint[1]
         lines = draft.text(path).split("\n")
         col = event.data["col"]

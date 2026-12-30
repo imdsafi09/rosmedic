@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -15,7 +16,7 @@ from typing import Callable
 
 from . import ai
 from .engine import PHASES, diagnose, roots
-from .model import Finding, Fix, Risk
+from .model import Finding, Fix
 from .patch import Journal, PatchError, diff, plan
 from .reader import Reader
 from .workspace import Workspace
@@ -68,7 +69,7 @@ def shell_line(ws: Workspace, command: str) -> str:
     if not os.environ.get("AMENT_PREFIX_PATH") and ws.distro:
         parts.append(f". /opt/ros/{ws.distro}/setup.bash")
     if ws.root and not is_build(command) and (ws.root / "install/local_setup.bash").exists():
-        parts.append(". install/local_setup.bash")
+        parts.append(f". {shlex.quote(str(ws.root / 'install/local_setup.bash'))}")
     return "; ".join([*parts, command])
 
 
@@ -77,14 +78,17 @@ def execute(ws: Workspace, command: str, seconds: float | None, echo: bool, labe
     bash = shutil.which("bash")
     if not bash:
         raise PatchError("bash is needed to run commands")
-    folder = (ws.root or Path.cwd()) / ".rosmedic" / "runs"
+    folder = ws.root / ".rosmedic/runs" if ws.root else Path.home() / ".cache/rosmedic/runs"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder.parent / "COLCON_IGNORE").touch()
-    (folder.parent / ".gitignore").write_text("*\n")
-    path = folder / f"{time.strftime('%Y%m%d-%H%M%S')}-{len(list(folder.iterdir())):03d}-{label}.log"
+    if ws.root:
+        (folder.parent / "COLCON_IGNORE").touch()
+        (folder.parent / ".gitignore").write_text("*\n")
+    for old in sorted(folder.glob("*.log"))[:-40]:  # keep the last runs only
+        old.unlink(missing_ok=True)
+    path = folder / f"{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() // 1_000_000 % 1000:03d}-{label}.log"
     start = time.monotonic()
     env = dict(os.environ, RCUTILS_COLORIZED_OUTPUT="0", PYTHONUNBUFFERED="1")
-    process = subprocess.Popen([bash, "-c", shell_line(ws, command)], cwd=ws.root or Path.cwd(), env=env, stdin=subprocess.DEVNULL,
+    process = subprocess.Popen([bash, "-c", shell_line(ws, command)], cwd=ws.root if ws.root and label != "run" or is_build(command) else None, env=env, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
 
     def pump() -> None:
@@ -113,9 +117,10 @@ def execute(ws: Workspace, command: str, seconds: float | None, echo: bool, labe
 
 def stop(process: subprocess.Popen) -> None:
     """End a whole process group the gentle way first, and leave nothing behind."""
-    for sig, wait in ((signal.SIGINT, 12), (signal.SIGTERM, 5), (signal.SIGKILL, 5)):
+    patience = 3 if process.poll() is not None else 12  # a launch needs time to stop its nodes; abandoned nodes do not
+    for sig, wait in ((signal.SIGINT, patience), (signal.SIGTERM, 5), (signal.SIGKILL, 5)):
         try:
-            os.killpg(process.pid, sig if process.poll() is None or sig != signal.SIGINT else 0)
+            os.killpg(process.pid, sig)  # also when the command itself has ended: a launch that crashes abandons its nodes
         except (ProcessLookupError, PermissionError):
             return
         deadline = time.monotonic() + wait
@@ -128,9 +133,9 @@ def stop(process: subprocess.Popen) -> None:
             time.sleep(0.1)
 
 
-def attempt(ws: Workspace, command: str, seconds: float | None, echo: bool) -> Run:
+def attempt(ws: Workspace, command: str, seconds: float | None, echo: bool, label: str = "run") -> Run:
     limit = None if is_build(command) else seconds
-    code, took, path = execute(ws, command, limit, echo)
+    code, took, path = execute(ws, command, limit, echo, label)
     log = Reader().read_file(path)
     fresh = Workspace(ws.root, ws.distro)  # files may have changed since the last look
     return Run(command, code, took, path, log, diagnose(log, fresh, command))
@@ -234,7 +239,7 @@ def repair(ws: Workspace, command: str, seconds: float, approve: Callable[[Findi
 def verify(ws, command, seconds, build, fix, before, target, edited, repeat, echo, say, result) -> tuple[str, str]:
     if fix.needs_build and not is_build(command):
         say(f"Building: {build}")
-        built = attempt(ws, build, None, echo)
+        built = attempt(ws, build, None, echo, "build")
         if built.exit != 0:
             top = roots(built.findings)
             return "undone", "the workspace no longer builds" + (f": {top[0].title}" if top else "")
@@ -251,7 +256,3 @@ def verify(ws, command, seconds, build, fix, before, target, edited, repeat, ech
 
 def mark(finding: Finding, fix: Fix) -> str:
     return finding.id + "|" + fix.title + "|" + "|".join(e.new for e in fix.edits)
-
-
-def allowed(fix: Fix, limit: Risk) -> bool:
-    return fix.risk <= limit

@@ -86,7 +86,7 @@ CSS = """
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,Ubuntu,sans-serif}
 main{max-width:980px;margin:0 auto;padding:32px 20px 64px}h1{font-size:24px;margin:0 0 4px;text-wrap:balance}h2{font-size:17px;margin:36px 0 12px}h3{font-size:16px;margin:0 0 6px}
 .meta,.soft{color:var(--soft);font-size:13px}.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:12px 0}
-pre{background:var(--page);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0;overflow-x:auto;font:12.5px/1.45 'Ubuntu Mono',ui-monospace,monospace;white-space:pre}
+pre{background:var(--page);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0;overflow-x:auto;font:12.5px/1.45 'Ubuntu Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 7px;margin-left:8px;font-weight:400;white-space:nowrap}
 .src{font:12.5px ui-monospace,monospace;color:var(--soft);margin-top:10px;overflow-wrap:anywhere}.add{background:var(--add);display:block}.del{background:var(--del);display:block}
 .state{display:inline-block;width:1.3em;font-weight:700}.crit{color:var(--crit)}.good{color:var(--good)}

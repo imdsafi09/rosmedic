@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..model import Confidence, Evidence, Risk, Severity
 from ..workspace import closest, read
-from .base import Draft, add_depend, file_evidence, install_file, manual, repair_xml, rule, squeeze
+from .base import Draft, add_depend, file_evidence, install_file, manual, python_fix, repair_xml, rule, squeeze
 
 SURE, LIKELY, MAYBE = Confidence.CONFIRMED, Confidence.LIKELY, Confidence.POSSIBLE
 
@@ -212,7 +212,7 @@ def description_type(ctx, event, m):
 
 
 @rule("xacro-error", "The robot model (xacro) cannot be processed", "launch",
-      r"(?:Command: xacro|when processing file|XML parsing error|XacroException|UndefinedVariable|error: name '\w+' is not defined)", ("launch", "text", "traceback", "ros"))
+      r"(?:Command: xacro|when processing file|XML parsing error|XacroException|UndefinedVariable|Invalid parameter \"\w+\"|error: name '\w+' is not defined)", ("launch", "text", "traceback", "ros"))
 def xacro(ctx, event, m):
     ws, text = ctx.ws, event.text
     named = re.search(r"when processing file: (\S+)", text) or re.search(r"Command: xacro (\S+)", text)
@@ -221,8 +221,18 @@ def xacro(ctx, event, m):
     said = re.search(r"Captured stderr output: (.+?)(?:\n\n|\Z)", text, re.S)
     f.cause = squeeze(said[1] if said else text)[:400]
     unknown = re.search(r"name '(\w+)' is not defined", text)
+    extra = re.search(r'Invalid parameter "(\w+)"', text)
     broken = re.search(r"XML parsing error: (.+?): line (\d+), column (\d+)", text)
-    if unknown and path:
+    if extra:
+        name = extra[1]
+        f.key, f.title = f.key or name, f"A xacro macro has no parameter called {name}"
+        f.cause = f"A xacro file passes {name}=\"...\" to a macro that does not have this parameter. The macro may come from another version of its package."
+        for other in ws.files(suffixes=(".xacro",)):
+            for i, line in enumerate((read(other) or "").split("\n"), 1):
+                if re.search(rf"(?<![\w:]){name}\s*=\s*\"", line) and "xacro:macro" not in line and len(f.evidence) < 6:
+                    f.evidence.append(file_evidence(ws, other, i))
+        f.fixes = [manual("Compare the call with the macro's params list", f"grep -rn 'xacro:macro' /opt/ros/{ws.distro or '$ROS_DISTRO'}/share --include=*.xacro")]
+    elif unknown and path:
         name, content = unknown[1], read(path) or ""
         lines = [i for i, line in enumerate(content.split("\n"), 1) if re.search(rf"\$\{{[^}}]*\b{name}\b", line)]
         for line in lines[:2]:
@@ -294,21 +304,7 @@ def launch_error(ctx, event, m):
         line = int(where[2])
         f.evidence.append(file_evidence(ws, path, line))
         f.confidence = SURE
-        if "was never closed" in message:
-            closer = {"(": ")", "[": "]", "{": "}"}[re.search(r"'([(\[{])' was never closed", message)[1]]
-            lines = content.split("\n")
-            tries = []
-            for at in range(line - 1, min(line + 12, len(lines))):
-                attempt = "\n".join([*lines[:at], lines[at] + closer, *lines[at + 1:]])
-                try:
-                    compile(attempt, path.name, "exec")
-                    tries.append(attempt)
-                except SyntaxError:
-                    continue
-            if tries:
-                draft = Draft(ws)
-                draft.set(path, tries[0])
-                f.fixes = draft.fix(f"Add the missing {closer}")
+        f.fixes = python_fix(ws, path, line, message)
     return f
 
 
@@ -338,6 +334,21 @@ def module_missing(ctx, event, m):
         package = ws.package_of(frames[-1][0])
     else:
         package = event.package
+    inner = ws.packages[name].folder / name if name in ws.packages else None
+    if inner and "." in m[1] and inner.is_dir():
+        path = inner.joinpath(*m[1].split(".")[1:])
+        if not path.is_dir() and not path.with_suffix(".py").exists():
+            f.title, f.confidence = f"The package {name} has no module {m[1]}", SURE
+            have = sorted(p.stem for p in inner.glob("*.py") if p.stem != "__init__")
+            f.cause = f"There is no file {ws.short(path.with_suffix('.py'))}." + (f" {name} has: {', '.join(have[:10])}." if have else "")
+            near = closest(path.name, have, 0.75)
+            spots = [(p, i) for p in ws.files(suffixes=(".py", ".cfg")) for i, line in enumerate((read(p) or "").split("\n"), 1) if re.search(rf"\b{re.escape(m[1])}\b", line)]
+            f.evidence += [file_evidence(ws, p, i) for p, i in spots[:3]]
+            if near and len(spots) == 1 and len(m[1].split(".")) == 2:
+                draft = Draft(ws)
+                if draft.replace_word(*spots[0], m[1], f"{name}.{near}"):
+                    f.fixes = draft.fix(f"Change {m[1]} to {name}.{near}")
+            return f
     if name in ws.packages:
         f.cause = f"{name} is a package of this workspace that was not built, or the workspace is not loaded in this shell."
         f.fixes = [manual("Build and load it", f"colcon build --packages-up-to {name}", "source install/setup.bash")]
