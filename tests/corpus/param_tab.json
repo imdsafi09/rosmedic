@@ -1,0 +1,8 @@
+{
+ "id": "param_tab",
+ "cause": "yaml-syntax",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/param_tab",
+ "distro": "lyrical"
+}

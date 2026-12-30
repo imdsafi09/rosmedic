@@ -1,0 +1,8 @@
+{
+ "id": "group_missing",
+ "cause": "rosidl-group-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/group_missing",
+ "distro": "lyrical"
+}

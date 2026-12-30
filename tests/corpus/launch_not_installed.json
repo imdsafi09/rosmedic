@@ -1,0 +1,8 @@
+{
+ "id": "launch_not_installed",
+ "cause": "launch-file-missing",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/launch_not_installed",
+ "distro": "lyrical"
+}

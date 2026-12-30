@@ -1,0 +1,8 @@
+{
+ "id": "package_xml_broken",
+ "cause": "package-xml-invalid",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/package_xml_broken",
+ "distro": "lyrical"
+}

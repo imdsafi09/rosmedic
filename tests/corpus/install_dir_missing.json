@@ -1,0 +1,8 @@
+{
+ "id": "install_dir_missing",
+ "cause": "install-path-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/install_dir_missing",
+ "distro": "lyrical"
+}

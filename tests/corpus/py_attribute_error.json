@@ -1,0 +1,8 @@
+{
+ "id": "py_attribute_error",
+ "cause": "python-exception",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/py_attribute_error",
+ "distro": "lyrical"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "healthy_control",
+ "cause": "",
+ "command": "timeout -s INT 16 ros2 launch robo_bringup control.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/healthy_control",
+ "distro": "lyrical"
+}

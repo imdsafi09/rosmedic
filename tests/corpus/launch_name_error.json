@@ -1,0 +1,8 @@
+{
+ "id": "launch_name_error",
+ "cause": "launch-error",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/launch_name_error",
+ "distro": "lyrical"
+}

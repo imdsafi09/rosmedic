@@ -1,0 +1,36 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/param_one_underscore/roslog/2026-12-30-22-40-39-286640-Imad-17571
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [17596]
+[INFO] [monitor-2]: process started with pid [17597]
+[INFO] [robot_state_publisher-3]: process started with pid [17598]
+[base_driver-1] [ERROR] [1798638039.465991233] [rcl]: Failed to parse global arguments
+[base_driver-1] terminate called after throwing an instance of 'rclcpp::exceptions::RCLInvalidROSArgsError'
+[base_driver-1]   what():  failed to initialize rcl: Couldn't parse params file: '--params-file /root/rosmedic_lab/param_one_underscore/install/robo_bringup/share/robo_bringup/config/base.yaml'. Error: Cannot have a value before ros__parameters at line 3, at ./src/parse.c:1117, at ./src/rcl/arguments.c:415
+[ERROR] [base_driver-1]: process has died [pid 17596, exit code -6, cmd '/root/rosmedic_lab/param_one_underscore/install/robo_base/lib/robo_base/base_driver --ros-args -r __node:=base_driver --params-file /root/rosmedic_lab/param_one_underscore/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[robot_state_publisher-3] [INFO] [1798638039.501269954] [robot_state_publisher]: Robot initialized
+[monitor-2] [ERROR] [1798638039.723982399] [rcl]: Failed to parse global arguments
+[monitor-2] Traceback (most recent call last):
+[monitor-2]   File "/root/rosmedic_lab/param_one_underscore/install/robo_py/lib/robo_py/monitor", line 33, in <module>
+[monitor-2]     sys.exit(load_entry_point('robo-py==0.1.0', 'console_scripts', 'monitor')())
+[monitor-2]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/root/rosmedic_lab/param_one_underscore/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 25, in main
+[monitor-2]     rclpy.init()
+[monitor-2]     ~~~~~~~~~~^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/__init__.py", line 137, in init
+[monitor-2]     return InitContextManager(args, context, domain_id, signal_handler_options)
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/__init__.py", line 95, in __init__
+[monitor-2]     self.context.init(args, domain_id=domain_id)
+[monitor-2]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[monitor-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/context.py", line 95, in init
+[monitor-2]     self.__context = _rclpy.Context(
+[monitor-2]                      ~~~~~~~~~~~~~~^
+[monitor-2]         args if args is not None else sys.argv,
+[monitor-2]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[monitor-2]         domain_id if domain_id is not None else _rclpy.RCL_DEFAULT_DOMAIN_ID)
+[monitor-2]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[monitor-2] rclpy._rclpy_pybind11.RCLError: failed to initialize rcl: Couldn't parse params file: '--params-file /root/rosmedic_lab/param_one_underscore/install/robo_bringup/share/robo_bringup/config/base.yaml'. Error: Cannot have a value before ros__parameters at line 3, at ./src/parse.c:1117, at ./src/rcl/arguments.c:415
+[ERROR] [monitor-2]: process has died [pid 17597, exit code 1, cmd '/root/rosmedic_lab/param_one_underscore/install/robo_py/lib/robo_py/monitor --ros-args -r __node:=monitor --params-file /root/rosmedic_lab/param_one_underscore/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[robot_state_publisher-3] [INFO] [1798638047.971245455] [rclcpp]: signal_handler(signum=2)
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 17598]

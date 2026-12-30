@@ -1,0 +1,8 @@
+{
+ "id": "hardware_plugin_typo",
+ "cause": "plugin-missing",
+ "command": "timeout -s INT 16 ros2 launch robo_bringup control.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/hardware_plugin_typo",
+ "distro": "lyrical"
+}

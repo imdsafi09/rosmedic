@@ -1,0 +1,15 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/urdf_unknown_parent/roslog/2026-12-30-22-41-54-778479-Imad-22413
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [22432]
+[INFO] [monitor-2]: process started with pid [22433]
+[INFO] [robot_state_publisher-3]: process started with pid [22434]
+[base_driver-1] [INFO] [1798638115.007030563] [base_driver]: base driver ready
+[robot_state_publisher-3] Error:   Failed to build tree: parent link [base_lnk] of joint [wheel_joint] not found.  This is not valid according to the URDF spec. Every link you refer to from a joint needs to be explicitly defined in the robot description. To fix this problem you can either remove this joint [wheel_joint] from your urdf file, or add "<link name="base_lnk" />" to your urdf file.
+[robot_state_publisher-3]          at line 262 in ./urdf_parser/src/model.cpp
+[robot_state_publisher-3] [WARN] [1798638115.014767120] [urdf]: Failed to parse robot description using: urdf_xml_parser/URDFXMLParser
+[robot_state_publisher-3] 
+[robot_state_publisher-3] terminate called after throwing an instance of 'std::runtime_error'
+[robot_state_publisher-3]   what():  Unable to initialize urdf::model from robot description
+[ERROR] [robot_state_publisher-3]: process has died [pid 22434, exit code -6, cmd '/opt/ros/lyrical/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_gi9zpm15'].
+[monitor-2] [INFO] [1798638119.018486372] [monitor]: receiving status
+This event loop is already running

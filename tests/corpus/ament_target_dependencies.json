@@ -1,0 +1,8 @@
+{
+ "id": "ament_target_dependencies",
+ "cause": "removed-api",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/ament_target_dependencies",
+ "distro": "lyrical"
+}

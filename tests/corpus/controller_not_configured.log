@@ -1,0 +1,58 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/controller_not_configured/roslog/2026-12-30-22-43-16-619270-Imad-26711
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [26721]
+[INFO] [ros2_control_node-2]: process started with pid [26722]
+[INFO] [spawner-3]: process started with pid [26723]
+[robot_state_publisher-1] [INFO] [1798638196.833419139] [robot_state_publisher]: Robot initialized
+[ros2_control_node-2] [INFO] [1798638196.847636012] [controller_manager]: Using Steady (Monotonic) clock for triggering controller manager cycles.
+[ros2_control_node-2] [INFO] [1798638196.858358722] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[ros2_control_node-2] [INFO] [1798638196.858533518] [controller_manager]: update rate is 50 Hz
+[ros2_control_node-2] [INFO] [1798638196.858543707] [controller_manager]: Overruns handling is : enabled
+[ros2_control_node-2] [INFO] [1798638196.858549588] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-2] [INFO] [1798638196.858808601] [controller_manager]: Successful set up FIFO RT scheduling policy with priority 50.
+[ros2_control_node-2] [INFO] [1798638197.014081925] [controller_manager]: Received robot description from topic.
+[ros2_control_node-2] [INFO] [1798638197.014201518] [controller_manager]: Enforcing command limits is enabled...
+[ros2_control_node-2] [INFO] [1798638197.016709546] [controller_manager]: Using JointLimiter for joint 'wheel_joint' in hardware 'robo' : '  has position limits: false [nan, nan]
+[ros2_control_node-2]   has velocity limits: false [1.79769e+308]
+[ros2_control_node-2]   has acceleration limits: false [nan]
+[ros2_control_node-2]   has deceleration limits: false [nan]
+[ros2_control_node-2]   has jerk limits: false [nan]
+[ros2_control_node-2]   has effort limits: false [nan]
+[ros2_control_node-2]   angle wraparound: false'
+[ros2_control_node-2] [INFO] [1798638197.016820383] [controller_manager]: Creating JointSaturationLimiter for joint 'wheel_joint' in hardware 'robo'
+[ros2_control_node-2] [INFO] [1798638197.017484491] [controller_manager]: Loading hardware 'robo' 
+[ros2_control_node-2] [INFO] [1798638197.018355296] [controller_manager]: Loaded hardware 'robo' from plugin 'mock_components/GenericSystem'
+[ros2_control_node-2] [INFO] [1798638197.018504995] [controller_manager]: Initialize hardware 'robo' 
+[ros2_control_node-2] [INFO] [1798638197.031348790] [controller_manager]: Successful initialization of hardware 'robo'
+[ros2_control_node-2] [INFO] [1798638197.031525259] [controller_manager]: Activating component 'robo'.
+[ros2_control_node-2] [INFO] [1798638197.031541870] [resource_manager]: 'configure' hardware 'robo' 
+[ros2_control_node-2] [INFO] [1798638197.031554053] [resource_manager]: Successful 'configure' of hardware 'robo'
+[ros2_control_node-2] [INFO] [1798638197.031559032] [resource_manager]: 'activate' hardware 'robo' 
+[ros2_control_node-2] [INFO] [1798638197.031576244] [resource_manager]: Successful 'activate' of hardware 'robo'
+[ros2_control_node-2] [INFO] [1798638197.031674788] [controller_manager]: Registering statistics for : robo
+[ros2_control_node-2] [INFO] [1798638197.031750760] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[spawner-3] [INFO] [1798638197.139007702] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[ros2_control_node-2] [ERROR] [1798638197.394985118] [controller_manager]: The 'type' param was not defined for 'joint_state_broadcaster'.
+[spawner-3] [FATAL] [1798638197.397329130] [spawner_joint_state_broadcaster]: Failed loading controller joint_state_broadcaster
+[ERROR] [spawner-3]: process has died [pid 26723, exit code 1, cmd '/opt/ros/lyrical/lib/controller_manager/spawner joint_state_broadcaster --controller-manager-timeout 8 --ros-args'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[INFO] [ros2_control_node-2]: sending signal 'SIGINT' to process[ros2_control_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ros2_control_node-2] [INFO] [1798638212.305144815] [rclcpp]: signal_handler(signum=2)
+[ros2_control_node-2] [INFO] [1798638212.305289214] [controller_manager]: Shutdown request received....
+[ros2_control_node-2] [INFO] [1798638212.305388109] [controller_manager]: Shutting down all controllers in the controller manager.
+[ros2_control_node-2] [INFO] [1798638212.305416452] [resource_manager]: 'deactivate' hardware 'robo' 
+[ros2_control_node-2] [INFO] [1798638212.305432812] [resource_manager]: Successful 'deactivate' of hardware 'robo'
+[ros2_control_node-2] [INFO] [1798638212.305435647] [resource_manager]: 'shutdown' hardware 'robo' 
+[ros2_control_node-2] [INFO] [1798638212.305438112] [resource_manager]: Successful 'shutdown' of hardware 'robo'
+[ros2_control_node-2] [INFO] [1798638212.305488366] [controller_manager]: Shutting down the controller manager.
+[robot_state_publisher-1] [INFO] [1798638212.305173679] [rclcpp]: signal_handler(signum=2)
+[ros2_control_node-2] [INFO] [1798638212.307765541] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-1] [INFO] [1798638212.308149107] [rclcpp]: signal_handler(signum=2)
+[ros2_control_node-2] [INFO] [1798638212.319734408] [controller_manager.pal_statistics]: Async messages lost 0
+[ros2_control_node-2] [INFO] [1798638212.319801874] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[ros2_control_node-2] [INFO] [1798638212.320317785] [controller_manager.pal_statistics]: Async messages lost 0
+[ros2_control_node-2] [INFO] [1798638212.320329698] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 26721]
+[INFO] [ros2_control_node-2]: process has finished cleanly [pid 26722]

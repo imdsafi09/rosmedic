@@ -1,0 +1,38 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/py_module_missing/roslog/2026-12-30-22-38-49-691272-Imad-11602
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [11629]
+[INFO] [monitor-2]: process started with pid [11630]
+[INFO] [robot_state_publisher-3]: process started with pid [11631]
+[base_driver-1] [INFO] [1798637930.157230871] [base_driver]: base driver ready
+[robot_state_publisher-3] [INFO] [1798637930.169056493] [robot_state_publisher]: Robot initialized
+[monitor-2] Traceback (most recent call last):
+[monitor-2]   File "/root/rosmedic_lab/py_module_missing/install/robo_py/lib/robo_py/monitor", line 33, in <module>
+[monitor-2]     sys.exit(load_entry_point('robo-py==0.1.0', 'console_scripts', 'monitor')())
+[monitor-2]              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[monitor-2]   File "/root/rosmedic_lab/py_module_missing/install/robo_py/lib/robo_py/monitor", line 25, in importlib_load_entry_point
+[monitor-2]     return next(matches).load()
+[monitor-2]            ~~~~~~~~~~~~~~~~~~^^
+[monitor-2]   File "/usr/lib/python3.14/importlib/metadata/__init__.py", line 179, in load
+[monitor-2]     module = import_module(match.group('module'))
+[monitor-2]   File "/usr/lib/python3.14/importlib/__init__.py", line 88, in import_module
+[monitor-2]     return _bootstrap._gcd_import(name[level:], package, level)
+[monitor-2]            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[monitor-2]   File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+[monitor-2]   File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+[monitor-2]   File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+[monitor-2]   File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+[monitor-2]   File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+[monitor-2]   File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+[monitor-2]   File "/root/rosmedic_lab/py_module_missing/install/robo_py/lib/python3.14/site-packages/robo_py/monitor.py", line 2, in <module>
+[monitor-2]     import transforms3dd
+[monitor-2] ModuleNotFoundError: No module named 'transforms3dd'
+[ERROR] [monitor-2]: process has died [pid 11630, exit code 1, cmd '/root/rosmedic_lab/py_module_missing/install/robo_py/lib/robo_py/monitor --ros-args -r __node:=monitor --params-file /root/rosmedic_lab/py_module_missing/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [base_driver-1]: sending signal 'SIGINT' to process[base_driver-1]
+[robot_state_publisher-3] [INFO] [1798637937.981849320] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798637937.981932644] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-3] [INFO] [1798637937.985072767] [rclcpp]: signal_handler(signum=2)
+[base_driver-1] [INFO] [1798637937.985882678] [rclcpp]: signal_handler(signum=2)
+[INFO] [base_driver-1]: process has finished cleanly [pid 11629]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 11631]

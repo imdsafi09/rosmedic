@@ -1,0 +1,1 @@
+file 'bringup.launch.py' was not found in the share directory of package 'robo_bringup' which is at '/root/rosmedic_lab/launch_not_installed/install/robo_bringup/share/robo_bringup'

@@ -1,0 +1,8 @@
+{
+ "id": "dep_order_package_xml",
+ "cause": "dependency-undeclared",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/dep_order_package_xml",
+ "distro": "lyrical"
+}

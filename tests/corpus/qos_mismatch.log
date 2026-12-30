@@ -1,0 +1,16 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/qos_mismatch/roslog/2026-12-30-22-42-01-788043-Imad-22897
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [22923]
+[INFO] [monitor-2]: process started with pid [22924]
+[INFO] [robot_state_publisher-3]: process started with pid [22925]
+[base_driver-1] [INFO] [1798638122.046343146] [base_driver]: base driver ready
+[robot_state_publisher-3] [INFO] [1798638122.092164266] [robot_state_publisher]: Robot initialized
+[base_driver-1] [WARN] [1798638122.356070499] [base_driver]: New subscription discovered on topic '/status', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[monitor-2] [WARN] [1798638122.432665546] [monitor]: New publisher discovered on topic 'status', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[base_driver-1] [INFO] [1798638130.368459595] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-3] [INFO] [1798638130.371819521] [rclcpp]: signal_handler(signum=2)
+[INFO] [base_driver-1]: process has finished cleanly [pid 22923]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 22925]
+[INFO] [monitor-2]: process has finished cleanly [pid 22924]

@@ -1,0 +1,8 @@
+{
+ "id": "healthy_build",
+ "cause": "",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 0,
+ "workspace": "/root/rosmedic_lab/healthy_build",
+ "distro": "lyrical"
+}

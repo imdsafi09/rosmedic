@@ -1,0 +1,8 @@
+{
+ "id": "cpp_uninit_param",
+ "cause": "parameter-undeclared",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/cpp_uninit_param",
+ "distro": "lyrical"
+}

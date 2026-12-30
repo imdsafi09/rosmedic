@@ -1,0 +1,10 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/xacro_xml/roslog/2026-12-30-22-41-29-087536-Imad-20976
+[INFO] [launch]: Default logging verbosity is set to INFO
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): executed command failed. Command: xacro /root/rosmedic_lab/xacro_xml/install/robo_bringup/share/robo_bringup/urdf/robo.urdf.xacro
+Captured stderr output: XML parsing error: mismatched tag: line 13, column 4
+when processing file: /root/rosmedic_lab/xacro_xml/install/robo_bringup/share/robo_bringup/urdf/robo.urdf.xacro
+
+Check that:
+ - Your XML is well-formed
+ - You have the xacro xmlns declaration: xmlns:xacro="http://www.ros.org/wiki/xacro"
+

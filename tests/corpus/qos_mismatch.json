@@ -1,0 +1,8 @@
+{
+ "id": "qos_mismatch",
+ "cause": "qos-incompatible",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/qos_mismatch",
+ "distro": "lyrical"
+}

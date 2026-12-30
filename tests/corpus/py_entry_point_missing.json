@@ -1,0 +1,8 @@
+{
+ "id": "py_entry_point_missing",
+ "cause": "executable-missing",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/py_entry_point_missing",
+ "distro": "lyrical"
+}

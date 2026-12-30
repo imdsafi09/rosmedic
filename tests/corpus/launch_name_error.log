@@ -1,0 +1,5 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/launch_name_error/roslog/2026-12-30-22-42-54-171516-Imad-25915
+[INFO] [launch]: Default logging verbosity is set to INFO
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): Caught multiple exceptions when trying to load file of format [py]:
+ - NameError: name 'Command' is not defined
+ - InvalidFrontendLaunchFileError: The launch file may have a syntax error, or its format is unknown

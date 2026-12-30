@@ -1,0 +1,8 @@
+{
+ "id": "urdf_unknown_parent",
+ "cause": "urdf-invalid",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/urdf_unknown_parent",
+ "distro": "lyrical"
+}

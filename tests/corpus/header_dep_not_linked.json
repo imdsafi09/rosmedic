@@ -1,0 +1,8 @@
+{
+ "id": "header_dep_not_linked",
+ "cause": "header-not-found",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/header_dep_not_linked",
+ "distro": "lyrical"
+}

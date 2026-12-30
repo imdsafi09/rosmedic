@@ -1,0 +1,8 @@
+{
+ "id": "urdf_not_string",
+ "cause": "robot-description-type",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/urdf_not_string",
+ "distro": "lyrical"
+}

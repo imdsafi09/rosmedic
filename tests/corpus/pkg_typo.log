@@ -1,0 +1,3 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/pkg_typo/roslog/2026-12-30-22-39-41-796533-Imad-14354
+[INFO] [launch]: Default logging verbosity is set to INFO
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): "package 'robo_bsae' not found, searching: ['/root/rosmedic_lab/pkg_typo/install/robo_bringup', '/root/rosmedic_lab/pkg_typo/install/robo_py', '/root/rosmedic_lab/pkg_typo/install/robo_base', '/root/rosmedic_lab/pkg_typo/install/robo_msgs', '/opt/ros/lyrical']"

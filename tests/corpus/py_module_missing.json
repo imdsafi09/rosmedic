@@ -1,0 +1,8 @@
+{
+ "id": "py_module_missing",
+ "cause": "python-module-missing",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/py_module_missing",
+ "distro": "lyrical"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "healthy_run",
+ "cause": "",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/healthy_run",
+ "distro": "lyrical"
+}

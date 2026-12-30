@@ -1,0 +1,8 @@
+{
+ "id": "msg_file_missing",
+ "cause": "source-file-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/msg_file_missing",
+ "distro": "lyrical"
+}

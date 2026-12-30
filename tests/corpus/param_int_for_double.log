@@ -1,0 +1,16 @@
+[INFO] [launch]: All log files can be found below /root/rosmedic_lab/param_int_for_double/roslog/2026-12-30-22-39-57-900053-Imad-15511
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [base_driver-1]: process started with pid [15537]
+[INFO] [monitor-2]: process started with pid [15538]
+[INFO] [robot_state_publisher-3]: process started with pid [15539]
+[base_driver-1] terminate called after throwing an instance of 'rclcpp::exceptions::InvalidParameterTypeException'
+[base_driver-1]   what():  parameter 'publish_rate' has invalid type: Wrong parameter type, parameter {publish_rate} is of type {double}, setting it to {integer} is not allowed.
+[robot_state_publisher-3] [INFO] [1798637998.274748675] [robot_state_publisher]: Robot initialized
+[ERROR] [base_driver-1]: process has died [pid 15537, exit code -6, cmd '/root/rosmedic_lab/param_int_for_double/install/robo_base/lib/robo_base/base_driver --ros-args -r __node:=base_driver --params-file /root/rosmedic_lab/param_int_for_double/install/robo_bringup/share/robo_bringup/config/base.yaml'].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [monitor-2]: sending signal 'SIGINT' to process[monitor-2]
+[robot_state_publisher-3] [INFO] [1798638006.406309363] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-3] [INFO] [1798638006.411231441] [rclcpp]: signal_handler(signum=2)
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 15539]
+[INFO] [monitor-2]: process has finished cleanly [pid 15538]

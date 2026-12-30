@@ -1,0 +1,8 @@
+{
+ "id": "cpp_segfault",
+ "cause": "crash",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/cpp_segfault",
+ "distro": "lyrical"
+}

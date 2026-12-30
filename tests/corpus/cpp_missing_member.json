@@ -1,0 +1,8 @@
+{
+ "id": "cpp_missing_member",
+ "cause": "compile-error",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/cpp_missing_member",
+ "distro": "lyrical"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "missing_source_undefined_ref",
+ "cause": "undefined-reference",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 2,
+ "workspace": "/root/rosmedic_lab/missing_source_undefined_ref",
+ "distro": "lyrical"
+}

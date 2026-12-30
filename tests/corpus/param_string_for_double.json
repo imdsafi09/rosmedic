@@ -1,0 +1,8 @@
+{
+ "id": "param_string_for_double",
+ "cause": "parameter-type",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/param_string_for_double",
+ "distro": "lyrical"
+}

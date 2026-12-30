@@ -1,0 +1,8 @@
+{
+ "id": "msg_camel_case",
+ "cause": "interface-name",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/msg_camel_case",
+ "distro": "lyrical"
+}

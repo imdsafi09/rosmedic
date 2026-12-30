@@ -1,0 +1,8 @@
+{
+ "id": "cmake_unknown_target",
+ "cause": "cmake-target-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/cmake_unknown_target",
+ "distro": "lyrical"
+}

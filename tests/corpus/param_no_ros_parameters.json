@@ -1,0 +1,8 @@
+{
+ "id": "param_no_ros_parameters",
+ "cause": "parameter-file-invalid",
+ "command": "timeout -s INT 9 ros2 launch robo_bringup bringup.launch.py",
+ "exit": 124,
+ "workspace": "/root/rosmedic_lab/param_no_ros_parameters",
+ "distro": "lyrical"
+}

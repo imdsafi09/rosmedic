@@ -1,0 +1,8 @@
+{
+ "id": "cmake_dep_not_found_pkg",
+ "cause": "cmake-package-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/cmake_dep_not_found_pkg",
+ "distro": "lyrical"
+}

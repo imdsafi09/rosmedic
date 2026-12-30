@@ -1,0 +1,8 @@
+{
+ "id": "cmake_source_missing",
+ "cause": "source-file-missing",
+ "command": "colcon build --event-handlers console_direct+",
+ "exit": 1,
+ "workspace": "/root/rosmedic_lab/cmake_source_missing",
+ "distro": "lyrical"
+}
