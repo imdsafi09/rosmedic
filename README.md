@@ -94,7 +94,7 @@ Every number comes from really building and launching a small robot workspace wi
 | 31 unseen faults, written after the rules were frozen | 27 of 31 | 8 of 31 | 0 |
 | 38 faults used while writing the rules | 38 of 38 | 33 of 38 | 0 |
 
-- The first row is the honest one. The other 23 unseen faults were explained and the files left as they were.
+- The first row is the honest one. The other 23 unseen faults were not repaired and the files were left as they were. For 19 of them the cause was right, for 4 it was wrong or missing.
 - "Wrong claim" means that rosmedic said *works now* and it did not.
 - Two more unseen faults turned out to be harmless. rosmedic reported nothing for them, which is right.
 - On four real Kinova and MoveIt logs from Jazzy, the main cause was right in three. In the fourth, a crash during shutdown was shown as a live fault.

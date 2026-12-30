@@ -25,6 +25,7 @@ jobs:
     container: ros:${{ matrix.distro }}
     steps:
       - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y ros-${{ matrix.distro }}-xacro  # the launch file of the test robot needs it
       - run: python3 tests/ros/lab.py repair - --jobs 2 --lab /tmp/lab --only dep_order_package_xml,header_dep_not_linked,param_int_for_double,exe_typo,qos_mismatch,launch_syntax
   deb:
     runs-on: ubuntu-24.04

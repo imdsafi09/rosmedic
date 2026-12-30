@@ -100,3 +100,10 @@ def test_reports_escape_what_the_log_says():
 def test_closest_refuses_ties():
     assert closest("monitr", ["monitor", "driver"]) == "monitor"
     assert closest("cam", ["cam1", "cam2"]) == "" and closest("abc", ["xyz"]) == ""
+
+
+def test_a_program_the_launch_file_needs_is_missing():
+    text = "[ERROR] [launch]: Caught exception in launch (see debug for traceback): file not found: [Errno 2] No such file or directory: 'xacro'\n"
+    first = roots(diagnose(Reader().read_text(text), Workspace(None, "jazzy"), "ros2 launch robo_bringup bringup.launch.py"))[0]
+    assert first.title == "The program xacro is missing"
+    assert first.fixes[0].commands == ["sudo apt install ros-jazzy-xacro"]

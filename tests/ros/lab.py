@@ -549,8 +549,12 @@ def main():
         return
     if a.what == "repair":
         cases = [c for c in CASES if (not a.only or c.id in a.only.split(",")) and not c.id.startswith("healthy")]
+        unknown = set(a.only.split(",")) - {c.id for c in cases} if a.only else set()
+        if unknown:
+            raise SystemExit(f"no such case: {', '.join(sorted(unknown))}")
         if a.fast:
             prepare_base(a.lab)
+        failed = 0
         with ThreadPoolExecutor(a.jobs) as pool:
             for job in [pool.submit(repair_in_child, c, a.lab, 10 + i, a.fast and c.id not in NEEDS_CLEAN_BUILD) for i, c in enumerate(cases)]:
                 r = job.result()
@@ -561,7 +565,8 @@ def main():
                 else:
                     word = "repaired" if r["works"] else "not-repaired" if r["fixable"] else "left-alone"
                 print(f"{word:12} {r['id']:30} files changed {r['changed']}  expected {r['cause']} said {r['said']}  {r['steps']}", flush=True)
-        return
+                failed += word not in ("repaired", "left-alone")
+        raise SystemExit(f"{failed} of {len(cases)} cases failed" if failed else 0)
     a.out.mkdir(parents=True, exist_ok=True)
     cases = [c for c in CASES if not a.only or c.id in a.only.split(",")]
     with ThreadPoolExecutor(a.jobs) as pool:

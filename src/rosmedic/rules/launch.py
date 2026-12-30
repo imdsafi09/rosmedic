@@ -268,6 +268,15 @@ def launch_error(ctx, event, m):
     detail = re.search(r"^ - ((\w*(?:Error|Exception)): (.+))$", text, re.M)
     message = detail[1] if detail else squeeze(re.sub(r".*?traceback\): ", "", text, count=1, flags=re.S))
     f = ctx.finding("launch-error", event, "The launch file has an error", message[:400], LIKELY, message[:60])
+    program = re.search(r"file not found: \[Errno 2\] No such file or directory: '([\w.\-]+)'", message)
+    if program:  # Command(["xacro ", ...]) in a launch file starts a program
+        name = program[1]
+        f.title = f"The program {name} is missing"
+        f.cause = f"The launch file runs {name}, but this computer has no program with that name, or ROS 2 is not loaded in this terminal."
+        apt = ws.apt_name(name)
+        if ws.apt_has(apt) or name == "xacro":
+            f.fixes = [manual(f"Install {name}", f"sudo apt install {apt}")]
+        return f
     wanted = re.search(r"ros2 launch (?:-\S+ )*([\w.\-]+) ([\w.\-]+)", ctx.command)
     where = re.search(r"\((\S+?), line (\d+)\)", message)
     files = ctx.launch_files()
