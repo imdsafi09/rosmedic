@@ -4,7 +4,7 @@ Your ROS 2 build or launch fails. rosmedic finds the first cause, fixes the sour
 
 ![A ROS 2 launch fails because of a wrong parameter type. rosmedic finds the cause, shows the one-line fix, asks, and runs the launch again to prove it](https://raw.githubusercontent.com/imdsafi09/rosmedic/main/docs/demo.gif)
 
-*A real run in a small test workspace; only the waits are shortened.* The same for a build error, as text:
+*A real run in a small test workspace, with the waits shortened.* The same for a build error, as text:
 
 ```console
 $ rosmedic fix -- colcon build
