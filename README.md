@@ -31,6 +31,8 @@ wget https://github.com/imdsafi09/rosmedic/releases/download/v0.1.0/rosmedic_0.1
 sudo apt install ./rosmedic_0.1.0_all.deb
 ```
 
+Or from PyPI: `pipx install rosmedic` (`sudo apt install pipx` first if needed).
+
 Or build the package yourself:
 
 ```bash
@@ -49,7 +51,7 @@ bash packaging/build_deb.sh && sudo apt install ./dist/rosmedic_*_all.deb
 | `rosmedic undo`, `rosmedic history` | takes back a fix, or lists them |
 | `rosmedic doctor` | checks the ROS 2 setup of this computer |
 
-![RViz2 opened with a setup that rosmedic wrote for a running robot](docs/rviz.png)
+![RViz2 opened with a setup that rosmedic wrote for a running robot](https://raw.githubusercontent.com/imdsafi09/rosmedic/main/docs/rviz.png)
 
 `rosmedic view` chooses the fixed frame and matches the QoS of every topic, so nothing stays empty. Topics with a problem are marked with `!`. The Foxglove layout follows Foxglove's file format but has not been opened in Foxglove yet.
 
@@ -105,7 +107,7 @@ Every number comes from really building and launching a small robot workspace wi
 - "Wrong claim" means that rosmedic said *works now* and it did not.
 - Two more unseen faults turned out to be harmless. rosmedic reported nothing for them, which is right.
 - On four real Kinova and MoveIt logs from Jazzy, the main cause was right in three. In the fourth, a crash during shutdown was shown as a live fault.
-- These mistakes were corrected afterwards, and all cases are now regression tests: see [tests/heldout/FIRST_RUN.txt](tests/heldout/FIRST_RUN.txt) for the original result.
+- These mistakes were corrected afterwards, and all cases are now regression tests: see [tests/heldout/FIRST_RUN.txt](https://github.com/imdsafi09/rosmedic/blob/main/tests/heldout/FIRST_RUN.txt) for the original result.
 - The language model part was tested against a stand-in server only, so there is no score for it.
 
 ## Limits
