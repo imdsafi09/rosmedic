@@ -24,7 +24,14 @@ Fixed: the command now runs without errors
 
 ## Install
 
-Ubuntu 22.04 or newer with ROS 2. Build the package and install it:
+Ubuntu 22.04 or newer with ROS 2:
+
+```bash
+wget https://github.com/imdsafi09/rosmedic/releases/download/v0.1.0/rosmedic_0.1.0_all.deb
+sudo apt install ./rosmedic_0.1.0_all.deb
+```
+
+Or build the package yourself:
 
 ```bash
 git clone https://github.com/imdsafi09/rosmedic && cd rosmedic
@@ -104,7 +111,7 @@ Every number comes from really building and launching a small robot workspace wi
 ## Limits
 
 - Reading `.mcap` files was tested with the `mcap` Python package, not with ROS 2's own reader.
-- Fixes are tried on ROS 2 Lyrical (Ubuntu 26.04). Diagnosis was also tried on real logs from Jazzy (Ubuntu 24.04). Humble is not tested.
+- All fixes were tried on ROS 2 Lyrical (Ubuntu 26.04), but only six of them on Jazzy (Ubuntu 24.04). Diagnosis was also tried on real logs from Jazzy. Humble and Ubuntu 22.04 are not tested.
 - A launch counts as healthy if it runs for the given time (`--for`, default 15 s) without errors. Faults that show up later or make no message are not seen.
 - rosmedic runs your launch file. If that moves a real robot, the robot moves, once for every check.
 
